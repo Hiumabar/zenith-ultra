@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Zenith Ultra - Arsitektur Finansial Masa Depan</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith Ultra - Future Financial Architecture</title>
     
-    <meta name="description" content="Zenith Ultra: Aplikasi manajemen keuangan cerdas dengan sistem tracking streak, heatmap aktivitas, dan analisis portofolio premium.">
+    <meta name="description" content="Zenith Ultra: A smart multi-currency finance app with streak tracking, an activity heatmap, and premium portfolio insights.">
     <meta name="author" content="Zenith Ultra Team">
     <meta name="google-site-verification" content="HuH731if_mx1v-_UBpD2SQ61c2JBhEEctxXELLG40sc" />
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://zenith-ultra-save.netlify.app/"> 
-    <meta property="og:title" content="Zenith Ultra - Arsitektur Finansial Masa Depan">
-    <meta property="og:description" content="Pantau progres menabung, streak harian, dan analisis portofolio premium dalam satu aplikasi cerdas.">
+    <meta property="og:title" content="Zenith Ultra - Future Financial Architecture">
+    <meta property="og:description" content="Track your savings progress, daily streaks, and portfolio insights in one smart multi-currency app.">
     <meta property="og:image" content="https://i.ibb.co.com/0RBWMkhm/1772351178191.png">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://zenith-ultra-save.netlify.app/">
-    <meta property="twitter:title" content="Zenith Ultra - Arsitektur Finansial Masa Depan">
-    <meta property="twitter:description" content="Kelola keuanganmu dengan arsitektur masa depan di Zenith Ultra!">
+    <meta property="twitter:title" content="Zenith Ultra - Future Financial Architecture">
+    <meta property="twitter:description" content="Manage your money with future-ready financial architecture at Zenith Ultra!">
     <meta property="twitter:image" content="https://i.ibb.co.com/0RBWMkhm/1772351178191.png">
 
     <link rel="icon" type="image/png" sizes="32x32" href="https://i.ibb.co.com/0RBWMkhm/1772351178191.png">
@@ -189,6 +189,9 @@
 
         .confirm-box { text-align: center; padding: 10px; }
         .confirm-btns { display: flex; gap: 10px; margin-top: 25px; }
+    
+        input, textarea, select { -webkit-user-select: text; user-select: text; } /* FIX: iOS Safari can't type in user-select:none inputs */
+        #fxNote, #statBreakdown { font-size: 11px; opacity: 0.6; margin: -6px 0 14px; line-height: 1.5; }
     </style>
 </head>
 <body oncontextmenu="return false">
@@ -197,11 +200,11 @@
 <div id="confirmModal" class="modal">
     <div class="modal-content confirm-box">
         <div id="confirmIcon" style="font-size: 50px; margin-bottom: 15px;">⚠️</div>
-        <h3 id="confirmTitle">Konfirmasi</h3>
+        <h3 id="confirmTitle">Confirm</h3>
         <p id="confirmMsg" style="opacity: 0.7; font-size: 14px;"></p>
         <div class="confirm-btns">
-            <button class="btn btn-sec" style="flex:1" onclick="closeConfirm(false)">Batal</button>
-            <button class="btn btn-prim" style="flex:1" id="confirmOkBtn">Ya, Lanjutkan</button>
+            <button class="btn btn-sec" style="flex:1" onclick="closeConfirm(false)">Cancel</button>
+            <button class="btn btn-prim" style="flex:1" id="confirmOkBtn">Yes, Continue</button>
         </div>
     </div>
 </div>
@@ -209,37 +212,38 @@
 <div id="wizard">
     <div class="wiz-step" id="step1">
         <h1 style="color:var(--prim); font-size: 48px; margin-bottom:10px; letter-spacing: -2px;">Zenith.</h1>
-        <p style="opacity:0.7; font-size: 18px;">Arsitektur finansial masa depan Anda.</p>
-        <button class="btn btn-prim" onclick="nextStep(2)" style="margin: 30px auto; width: 220px; border-radius: 100px;">Mulai Eksplorasi</button>
+        <p style="opacity:0.7; font-size: 18px;">Your future financial architecture.</p>
+        <button class="btn btn-prim" onclick="nextStep(2)" style="margin: 30px auto; width: 220px; border-radius: 100px;">Get Started</button>
     </div>
     <div class="wiz-step" id="step2" style="display:none">
         <span style="font-size: 40px;">🎯</span>
-        <h2>Target Utama</h2>
-        <p style="font-size:14px; opacity:0.6;">Apa impian besar pertama yang ingin dicapai?</p>
-        <input type="text" id="oName" placeholder="Contoh: Dana Darurat">
-        <input type="text" inputmode="numeric" id="input_oGoal" placeholder="Target Nominal (Rp)" oninput="formatRupiah(this)">
-        <button class="btn btn-prim" onclick="nextStep(3)" style="margin: 10px auto; width: 100%; border-radius: 100px;">Lanjut</button>
+        <h2>Your First Goal</h2>
+        <p style="font-size:14px; opacity:0.6;">What is the first big dream you want to reach?</p>
+        <input type="text" id="oName" placeholder="e.g. Emergency Fund">
+        <select id="oCur" onchange="formatAmount(document.getElementById('input_oGoal'))"></select>
+        <input type="text" inputmode="decimal" id="input_oGoal" placeholder="Target Amount" oninput="formatAmount(this)">
+        <button class="btn btn-prim" onclick="nextStep(3)" style="margin: 10px auto; width: 100%; border-radius: 100px;">Next</button>
     </div>
     <div class="wiz-step" id="step3" style="display:none">
         <span style="font-size: 40px;">📅</span>
-        <h2>Jadwal Menabung</h2>
-        <p style="font-size: 14px; opacity: 0.6;">Pilih hari spesifik untuk target ini.</p>
+        <h2>Saving Schedule</h2>
+        <p style="font-size: 14px; opacity: 0.6;">Pick the specific days for this goal.</p>
         <div class="day-selector" id="wizDayPicker">
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="1">Senin</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="2">Selasa</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="3">Rabu</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="4">Kamis</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="5">Jumat</div>
-            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="6">Sabtu</div>
-            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="0">Minggu</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="1">Mon</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="2">Tue</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="3">Wed</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="4">Thu</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="5">Fri</div>
+            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="6">Sat</div>
+            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="0">Sun</div>
         </div>
-        <button class="btn btn-prim" onclick="nextStep(4)" style="margin: 10px auto; width: 100%; border-radius: 100px;">Tinjau Sistem</button>
+        <button class="btn btn-prim" onclick="nextStep(4)" style="margin: 10px auto; width: 100%; border-radius: 100px;">Review Setup</button>
     </div>
     <div class="wiz-step" id="step4" style="display:none">
         <div style="font-size: 60px; margin-bottom: 10px;">✨</div>
-        <h2>Sistem Siap</h2>
-        <p style="font-size: 14px; opacity: 0.6; margin-bottom: 30px;">Zenith telah dikonfigurasi. Streak akan dihitung berdasarkan hari yang Anda pilih.</p>
-        <button class="btn btn-prim" onclick="initApp()" style="margin: 0 auto; width: 100%; border-radius: 100px;">Aktifkan Zenith</button>
+        <h2>All Set</h2>
+        <p style="font-size: 14px; opacity: 0.6; margin-bottom: 30px;">Zenith is configured. Your streak is counted based on the days you selected.</p>
+        <button class="btn btn-prim" onclick="initApp()" style="margin: 0 auto; width: 100%; border-radius: 100px;">Activate Zenith</button>
     </div>
 </div>
 
@@ -268,31 +272,32 @@
 
     <div id="page-about" class="page-content">
         <div class="card">
-            <h3 style="color:var(--prim)">Tentang Zenith Ultra</h3>
-            <p style="line-height:1.6; opacity:0.9;">Zenith Ultra adalah platform manajemen keuangan personal yang mengusung konsep <b>Arsitektur Finansial</b>. Website ini dirancang untuk mereka yang ingin disiplin dalam menabung melalui sistem gamifikasi.</p>
-            <div class="modal-section-title">Fitur Unggulan</div>
+            <h3 style="color:var(--prim)">About Zenith Ultra</h3>
+            <p style="line-height:1.6; opacity:0.9;">Zenith Ultra is a personal finance platform built around the concept of <b>Financial Architecture</b>. It is designed for people who want to stay disciplined with their savings through gamification.</p>
+            <div class="modal-section-title">Key Features</div>
             <ul style="padding-left: 20px; line-height: 1.8;">
-                <li><b>Daily Streak:</b> Menjaga momentum menabung Anda tetap membara.</li>
-                <li><b>Activity Heatmap:</b> Visualisasi kontribusi tabungan secara periodik.</li>
-                <li><b>Premium Export:</b> Simpan data Anda dalam format PDF atau Excel.</li>
-                <li><b>Smart Estimation:</b> Prediksi kapan target Anda akan tercapai berdasarkan tren.</li>
+                <li><b>Daily Streak:</b> Keep your saving momentum burning.</li>
+                <li><b>Activity Heatmap:</b> Visualize your contributions over time.</li>
+                <li><b>Premium Export:</b> Save your data as PDF or CSV (Excel-compatible).</li>
+                <li><b>Smart Estimation:</b> Estimate when you will reach each goal based on your trend.</li>
+                <li><b>Multi-Currency:</b> Track every goal in its own currency (30+ supported) with live exchange rates.</li>
             </ul>
         </div>
     </div>
 
     <div id="page-contact" class="page-content">
         <div class="card">
-            <h3 style="color:var(--prim)">Hubungi Kami</h3>
-            <p style="font-size:13px; opacity:0.7; margin-bottom:20px;">Punya pertanyaan atau saran? Kirimkan pesan langsung kepada tim pengembang kami.</p>
+            <h3 style="color:var(--prim)">Contact Us</h3>
+            <p style="font-size:13px; opacity:0.7; margin-bottom:20px;">Have a question or suggestion? Send a message directly to our development team.</p>
             <div id="contact-success" style="display:none; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--prim); color: var(--prim); padding: 15px; border-radius: 16px; margin-bottom: 20px; text-align: center;">
-                <i class="fas fa-check-circle"></i> Pesan berhasil dikirim!
+                <i class="fas fa-check-circle"></i> Message sent successfully!
             </div>
             <form id="zenith-contact-form" action="https://formspree.io/f/xgolneye" method="POST">
-                <input type="hidden" name="_subject" value="Pesan Baru dari Zenith Ultra">
-                <input type="text" name="Nama" placeholder="Nama Lengkap" required>
-                <input type="email" name="Email" placeholder="Email Anda" required>
-                <textarea name="Pesan" rows="4" placeholder="Tulis pesan Anda di sini..." required style="resize: none;"></textarea>
-                <button type="submit" id="btn-submit-contact" class="btn btn-prim" style="width:100%">Kirim Pesan Sekarang</button>
+                <input type="hidden" name="_subject" value="New message from Zenith Ultra">
+                <input type="text" name="Name" placeholder="Full Name" required>
+                <input type="email" name="Email" placeholder="Your Email" required>
+                <textarea name="Message" rows="4" placeholder="Write your message here..." required style="resize: none;"></textarea>
+                <button type="submit" id="btn-submit-contact" class="btn btn-prim" style="width:100%">Send Message</button>
             </form>
             <div class="modal-section-title" style="text-align: center; margin-top:20px;">Social Media</div>
             <div class="social-box">
@@ -306,64 +311,67 @@
 
     <div id="page-privacy" class="page-content">
         <div class="card">
-            <h3>Kebijakan Privasi</h3>
+            <h3>Privacy Policy</h3>
             <p style="font-size:14px; line-height:1.6; opacity:0.8;">
-                Keamanan data Anda adalah prioritas kami. Zenith Ultra beroperasi dengan prinsip <b>Offline-First</b>. Semua data transaksi, target, dan histori Anda disimpan di penyimpanan lokal (LocalStorage) perangkat Anda sendiri. <br><br>
-                Kami tidak mengunggah data finansial Anda ke server manapun. Anda memiliki kendali penuh untuk mengekspor atau menghapus data Anda kapan saja.
+                Your data security is our priority. Zenith Ultra runs on an <b>Offline-First</b> principle. All of your transactions, goals, and history are stored in your device's local storage (LocalStorage). <br><br>
+                We do not upload your financial data to any server. The only network requests the app makes are to fetch public exchange rates (no personal or financial data is sent) and, if you use it, to send the Contact form. You have full control to export or delete your data at any time.
             </p>
         </div>
     </div>
 
     <div id="page-tos" class="page-content">
         <div class="card">
-            <h3>Syarat & Ketentuan</h3>
+            <h3>Terms & Conditions</h3>
             <p style="font-size:14px; line-height:1.6; opacity:0.8;">
-                Dengan menggunakan Zenith Ultra, Anda memahami bahwa aplikasi ini adalah alat bantu pencatatan finansial pribadi. <br><br>
-                1. Pengguna bertanggung jawab penuh atas data yang dimasukkan.<br>
-                2. Kami tidak bertanggung jawab atas kehilangan data akibat penghapusan cache browser atau kerusakan perangkat.<br>
-                3. Zenith Ultra bukan lembaga keuangan dan tidak mengelola dana nyata Anda.
+                By using Zenith Ultra, you understand that this app is a personal finance tracking tool. <br><br>
+                1. Users are fully responsible for the data they enter.<br>
+                2. We are not responsible for data loss caused by clearing the browser cache or device damage.<br>
+                3. Zenith Ultra is not a financial institution and does not manage your real funds.<br>
+                4. Exchange rates are for reference only and may differ from actual market or bank rates.
             </p>
         </div>
     </div>
 
     <footer class="nav-footer reveal">
         <div class="nav-links">
-            <span class="nav-item" onclick="showPage('home')">Beranda</span>
-            <span class="nav-item" onclick="showPage('about')">Tentang</span>
-            <span class="nav-item" onclick="showPage('contact')">Kontak</span>
-            <span class="nav-item" onclick="showPage('privacy')">Privasi</span>
-            <span class="nav-item" onclick="showPage('tos')">Syarat & Ketentuan</span>
+            <span class="nav-item" onclick="showPage('home')">Home</span>
+            <span class="nav-item" onclick="showPage('about')">About</span>
+            <span class="nav-item" onclick="showPage('contact')">Contact</span>
+            <span class="nav-item" onclick="showPage('privacy')">Privacy</span>
+            <span class="nav-item" onclick="showPage('tos')">Terms & Conditions</span>
         </div>
-        <div class="copyright">Next Terra Studio 2026 &copy; All Rights Reserved.</div>
+        <div class="copyright">Next Terra Studio 2026 &copy; All Rights Reserved.<br><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates by Exchange Rate API</a></div>
     </footer>
 </div>
 
 <div class="fab-container">
     <button class="btn btn-sec fab-btn" onclick="openModal('exportModal')">💾</button>
-    <button class="btn fab-btn fab-main" onclick="openModal('saveModal')"><b>💰 TRANSAKSI</b></button>
+    <button class="btn fab-btn fab-main" onclick="openModal('saveModal')"><b>💰 TRANSACTION</b></button>
     <button class="btn btn-sec fab-btn" onclick="openModal('targetModal')">🎯</button>
 </div>
 
 <div id="exportModal" class="modal">
     <div class="modal-content">
-        <h3 style="margin-top:0">Manajemen Data</h3>
-        <div class="modal-section-title">Data Portofolio</div>
-        <button class="btn btn-prim" onclick="handleExport('pdf')" style="margin-bottom:12px; background:#ef4444; color:white; width: 100%;">📕 Ekspor PDF Premium</button>
-        <button class="btn btn-prim" onclick="handleExport('excel')" style="margin-bottom:12px; background:#10b981; color:black; width: 100%;">📗 Ekspor Excel</button>
+        <h3 style="margin-top:0">Data Management</h3>
+        <div class="modal-section-title">Base Currency (used for totals)</div>
+        <select id="baseCur" onchange="setBaseCur(this.value)"></select>
+        <div class="modal-section-title">Portfolio Data</div>
+        <button class="btn btn-prim" onclick="handleExport('pdf')" style="margin-bottom:12px; background:#ef4444; color:white; width: 100%;">📕 Export Premium PDF</button>
+        <button class="btn btn-prim" onclick="handleExport('excel')" style="margin-bottom:12px; background:#10b981; color:black; width: 100%;">📗 Export Excel (CSV)</button>
         
         <div class="modal-section-title">Backup & Restore (JSON)</div>
-        <button class="btn btn-sec" onclick="downloadJSON()" style="width:100%; margin-bottom:10px;">📄 Simpan File JSON</button>
-        <button class="btn btn-sec" onclick="document.getElementById('importFile').click()" style="width:100%; border: 1px dashed var(--prim); margin-bottom:10px;">📥 Pulihkan dari JSON</button>
+        <button class="btn btn-sec" onclick="downloadJSON()" style="width:100%; margin-bottom:10px;">📄 Save JSON File</button>
+        <button class="btn btn-sec" onclick="document.getElementById('importFile').click()" style="width:100%; border: 1px dashed var(--prim); margin-bottom:10px;">📥 Restore from JSON</button>
         <input type="file" id="importFile" style="display:none" accept=".json" onchange="handleFileImport(event)">
 
-        <div class="modal-section-title">Backup & Restore (Kode)</div>
-        <button class="btn btn-sec" onclick="backupData()" style="width:100%; margin-bottom:10px;">📤 Salin Backup Kode</button>
-        <button class="btn btn-sec" onclick="restoreFromCode()" style="width:100%; border: 1px dashed var(--prim);">📥 Pulihkan dari Kode</button>
+        <div class="modal-section-title">Backup & Restore (Code)</div>
+        <button class="btn btn-sec" onclick="backupData()" style="width:100%; margin-bottom:10px;">📤 Copy Backup Code</button>
+        <button class="btn btn-sec" onclick="restoreFromCode()" style="width:100%; border: 1px dashed var(--prim);">📥 Restore from Code</button>
 
         <div class="modal-section-title">Share</div>
-        <button class="btn btn-prim" onclick="openShare()" style="margin-bottom:12px; background:linear-gradient(45deg, #10b981, #3b82f6); color:white; width: 100%;">🔗 Bagikan Pencapaian (Card)</button>
-        <button class="btn btn-sec" onclick="shareWebsite()" style="margin-bottom:12px; border: 1px solid var(--prim); width: 100%;">🌐 Bagikan Link Website</button>
-        <button class="btn btn-sec" onclick="closeModal('exportModal')" style="width:100%; margin-top:20px; border-radius: 100px;">Tutup</button>
+        <button class="btn btn-prim" onclick="openShare()" style="margin-bottom:12px; background:linear-gradient(45deg, #10b981, #3b82f6); color:white; width: 100%;">🔗 Share Achievement (Card)</button>
+        <button class="btn btn-sec" onclick="shareWebsite()" style="margin-bottom:12px; border: 1px solid var(--prim); width: 100%;">🌐 Share Website Link</button>
+        <button class="btn btn-sec" onclick="closeModal('exportModal')" style="width:100%; margin-top:20px; border-radius: 100px;">Close</button>
     </div>
 </div>
 
@@ -385,7 +393,7 @@
                 
                 <div style="margin: 25px 0;">
                     <div style="font-size: 10px; opacity: 0.7; letter-spacing: 1.5px; margin-bottom: 5px;">TOTAL ASSET VALUE</div>
-                    <div style="font-size: 32px; font-weight: 900; color: var(--prim); text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);" id="sT_assets">Rp 0</div>
+                    <div style="font-size: 32px; font-weight: 900; color: var(--prim); text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);" id="sT_assets">0</div>
                 </div>
 
                 <div class="flex" style="margin-top: 30px;">
@@ -406,43 +414,44 @@
             </div>
         </div>
 
-        <button class="btn btn-prim" onclick="downloadShareCard()" style="width:100%;">📸 Simpan & Bagikan Gambar</button>
-        <button class="btn btn-sec" onclick="closeModal('shareModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Kembali</button>
+        <button class="btn btn-prim" onclick="downloadShareCard()" style="width:100%;">📸 Save & Share Image</button>
+        <button class="btn btn-sec" onclick="closeModal('shareModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Back</button>
     </div>
 </div>
 
 <div id="saveModal" class="modal">
     <div class="modal-content">
-        <h3 style="margin-top:0">Input Transaksi</h3>
+        <h3 style="margin-top:0">New Transaction</h3>
         <select id="saveType">
-            <option value="in">💰 Masuk (Nabung)</option>
-            <option value="out">💸 Keluar (Tarik)</option>
+            <option value="in">💰 Deposit (Save)</option>
+            <option value="out">💸 Withdraw</option>
         </select>
-        <select id="saveTo"></select>
-        <input type="text" inputmode="numeric" id="saveAmt" placeholder="Jumlah Rp" oninput="formatRupiah(this)">
+        <select id="saveTo" onchange="updateSaveHint()"></select>
+        <input type="text" inputmode="decimal" id="saveAmt" placeholder="Amount" oninput="formatAmount(this)">
 
-        <button class="btn btn-prim" onclick="handleSaveAction()" style="width: 100%;">Proses Transaksi</button>
-        <button class="btn btn-sec" onclick="closeModal('saveModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Batal</button>
+        <button class="btn btn-prim" onclick="handleSaveAction()" style="width: 100%;">Submit Transaction</button>
+        <button class="btn btn-sec" onclick="closeModal('saveModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Cancel</button>
     </div>
 </div>
 
 <div id="targetModal" class="modal">
     <div class="modal-content">
-        <h3 style="margin-top:0">🎯 Target Baru</h3>
-        <input type="text" id="ntName" placeholder="Nama Barang">
-      <input type="text" inputmode="numeric" id="ntGoal" placeholder="Target Dana" oninput="formatRupiah(this)">
-        <p style="font-size: 12px; opacity: 0.6; margin-bottom: 8px;">Pilih Hari Menabung:</p>
+        <h3 style="margin-top:0">🎯 New Goal</h3>
+        <input type="text" id="ntName" placeholder="Item Name">
+      <select id="ntCur" onchange="formatAmount(document.getElementById('ntGoal'))"></select>
+        <input type="text" inputmode="decimal" id="ntGoal" placeholder="Target Amount" oninput="formatAmount(this)">
+        <p style="font-size: 12px; opacity: 0.6; margin-bottom: 8px;">Choose Saving Days:</p>
         <div class="day-selector" id="targetDayPicker">
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="1">Senin</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="2">Selasa</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="3">Rabu</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="4">Kamis</div>
-            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="5">Jumat</div>
-            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="6">Sabtu</div>
-            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="0">Minggu</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="1">Mon</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="2">Tue</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="3">Wed</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="4">Thu</div>
+            <div class="day-opt active" onclick="this.classList.toggle('active')" data-day="5">Fri</div>
+            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="6">Sat</div>
+            <div class="day-opt" onclick="this.classList.toggle('active')" data-day="0">Sun</div>
         </div>
-        <button class="btn btn-prim" onclick="doAddTarget()" style="width: 100%;">Simpan Target</button>
-        <button class="btn btn-sec" onclick="closeModal('targetModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Batal</button>
+        <button class="btn btn-prim" onclick="doAddTarget()" style="width: 100%;">Save Goal</button>
+        <button class="btn btn-sec" onclick="closeModal('targetModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Cancel</button>
     </div>
 </div>
 
@@ -455,13 +464,14 @@
         <div class="stats-grid">
             <div class="stat-item">
                 <div class="stat-label">Total Assets</div>
-                <div class="stat-val" id="statTotal">Rp 0</div>
+                <div class="stat-val" id="statTotal">0</div>
             </div>
             <div class="stat-item">
                 <div class="stat-label">Saving Streak</div>
                 <div class="stat-val" id="statStreak">0 Days</div>
             </div>
         </div>
+        <div id="statBreakdown"></div><div id="fxNote"></div>
         <canvas id="barChart" height="200"></canvas>
         <h4 style="margin: 25px 0 15px 0; font-size: 14px; opacity: 0.7;">ACTIVITY LOG</h4>
         <div style="overflow-x: auto;">
@@ -473,29 +483,29 @@
 </div>
 <div id="promptModal" class="modal">
     <div class="modal-content">
-        <h3 style="margin-top:0">📥 Pulihkan dari Kode</h3>
-        <p style="font-size: 14px; opacity: 0.7;">Tempel kode backup (Base64) Anda di bawah ini:</p>
-        <textarea id="promptInput" rows="4" placeholder="Paste kode di sini..." style="resize:none;"></textarea>
-        <button class="btn btn-prim" onclick="submitRestoreCode()" style="width: 100%;">Proses Pemulihan</button>
-        <button class="btn btn-sec" onclick="closeModal('promptModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Batal</button>
+        <h3 style="margin-top:0">📥 Restore from Code</h3>
+        <p style="font-size: 14px; opacity: 0.7;">Paste your backup code (Base64) below:</p>
+        <textarea id="promptInput" rows="4" placeholder="Paste code here..." style="resize:none;"></textarea>
+        <button class="btn btn-prim" onclick="submitRestoreCode()" style="width: 100%;">Restore Data</button>
+        <button class="btn btn-sec" onclick="closeModal('promptModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Cancel</button>
     </div>
 </div>
 
 <div id="streakModal" class="modal">
     <div class="modal-content">
         <div class="flex">
-            <h3 style="margin:0; color: #f59e0b;">🔥 Analisis Streak</h3>
+            <h3 style="margin:0; color: #f59e0b;">🔥 Streak Analysis</h3>
             <button class="btn-del" onclick="closeModal('streakModal')" style="font-size: 24px;">×</button>
         </div>
-        <p style="font-size: 13px; opacity: 0.7; margin-top: 5px;">Pertahankan konsistensi menabung Anda sesuai jadwal target!</p>
+        <p style="font-size: 13px; opacity: 0.7; margin-top: 5px;">Keep your saving streak alive by following your goal schedule!</p>
         <div class="stats-grid" style="margin-top:20px;">
             <div class="stat-item" style="border-color: #f59e0b;">
-                <div class="stat-label" style="color: #f59e0b;">STREAK SAAT INI</div>
-                <div class="stat-val" id="sa_current" style="color: #f59e0b; font-size: 24px;">0 Hari</div>
+                <div class="stat-label" style="color: #f59e0b;">CURRENT STREAK</div>
+                <div class="stat-val" id="sa_current" style="color: #f59e0b; font-size: 24px;">0 Days</div>
             </div>
             <div class="stat-item">
-                <div class="stat-label">REKOR TERTINGGI</div>
-                <div class="stat-val" id="sa_highest" style="font-size: 24px;">0 Hari</div>
+                <div class="stat-label">BEST STREAK</div>
+                <div class="stat-val" id="sa_highest" style="font-size: 24px;">0 Days</div>
             </div>
         </div>
     </div>
@@ -505,47 +515,107 @@
     <div class="modal-content" style="text-align:center;">
         <div style="font-size: 50px; margin-bottom: 10px;">📱</div>
         <h3 style="margin-top:0">Install Zenith Ultra</h3>
-        <p style="font-size: 14px; opacity: 0.7; margin-bottom: 20px;">Tambahkan Zenith ke Home Screen perangkat Anda untuk akses instan dan pengalaman offline penuh.</p>
-        <button class="btn btn-prim" id="btnInstallApp" style="width: 100%;">Install Sekarang</button>
-        <button class="btn btn-sec" onclick="closeModal('a2hsModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Nanti Saja</button>
+        <p style="font-size: 14px; opacity: 0.7; margin-bottom: 20px;">Add Zenith to your Home Screen for instant access and a full offline experience.</p>
+        <button class="btn btn-prim" id="btnInstallApp" style="width: 100%;">Install Now</button>
+        <button class="btn btn-sec" onclick="closeModal('a2hsModal')" style="width:100%; margin-top:12px; border-radius: 100px;">Maybe Later</button>
     </div>
 </div>
 <script>
-/* --- DATABASE INITIALIZATION & TEMPLATE --- */
-const defaultDbTemplate = { 
-    targets: [], 
-    logs: [], 
-    streak: 0, 
-    bestStreak: 0, // Properti baru untuk rekor streak
-    lastDate: null, 
-    theme: 'dark'
-};
+/* --- CURRENCIES, DATABASE & FORMATTING --- */
+// Currency code -> number of decimal places
+const CURRENCIES = { USD:2, EUR:2, GBP:2, JPY:0, IDR:0, MYR:2, SGD:2, AUD:2, CAD:2, CHF:2, CNY:2, HKD:2, INR:2, KRW:0, THB:2, PHP:2, VND:0, AED:2, SAR:2, BRL:2, MXN:2, TRY:2, ZAR:2, NZD:2, SEK:2, NOK:2, PLN:2, EGP:2, NGN:2, PKR:2, BDT:2 };
+// Approximate offline fallback (units per 1 USD); replaced by live rates when online
+const FALLBACK_RATES = { USD:1, EUR:.92, GBP:.79, JPY:150, IDR:16000, MYR:4.5, SGD:1.34, AUD:1.55, CAD:1.37, CHF:.88, CNY:7.2, HKD:7.8, INR:84, KRW:1400, THB:35, PHP:57, VND:25000, AED:3.67, SAR:3.75, BRL:5.6, MXN:19, TRY:35, ZAR:18, NZD:1.7, SEK:10.5, NOK:11, PLN:4, EGP:49, NGN:1500, PKR:280, BDT:120 };
 
-let db = JSON.parse(localStorage.getItem('ss_ultra_db'));
-if (!db) {
-    db = { ...defaultDbTemplate };
-} else {
-    // Object Merging untuk memastikan struktur DB lama tetap kompatibel
-    db = { ...defaultDbTemplate, ...db };
+function detectCurrency() {
+    const loc = navigator.language || 'en-US';
+    const reg = (loc.split('-')[1] || (loc.startsWith('id') ? 'ID' : '')).toUpperCase();
+    const map = { US:'USD', ID:'IDR', GB:'GBP', JP:'JPY', MY:'MYR', SG:'SGD', AU:'AUD', CA:'CAD', CH:'CHF', CN:'CNY', HK:'HKD', IN:'INR', KR:'KRW', TH:'THB', PH:'PHP', VN:'VND', AE:'AED', SA:'SAR', BR:'BRL', MX:'MXN', TR:'TRY', ZA:'ZAR', NZ:'NZD', SE:'SEK', NO:'NOK', PL:'PLN', EG:'EGP', NG:'NGN', PK:'PKR', BD:'BDT' };
+    return map[reg] || ('DE FR ES IT NL BE AT PT IE FI GR'.split(' ').includes(reg) ? 'EUR' : 'USD');
 }
 
-// Global state untuk pagination
+const defaultDbTemplate = { targets: [], logs: [], streak: 0, bestStreak: 0, lastDate: null, theme: 'dark', baseCur: null };
+
+// Keeps old saves/backups compatible (they were all IDR and stored HTML-escaped names)
+function normalize(raw) {
+    const d = { ...defaultDbTemplate, ...raw };
+    const legacy = !d.v2;
+    d.baseCur = CURRENCIES[d.baseCur] !== undefined ? d.baseCur : (legacy && d.targets.length ? 'IDR' : detectCurrency());
+    const unesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    if (legacy) { d.targets.forEach(t => t.name = unesc(t.name)); d.logs.forEach(l => l.t = unesc(l.t)); }
+    d.targets.forEach(t => { if (CURRENCIES[t.cur] === undefined) t.cur = legacy ? 'IDR' : d.baseCur; });
+    d.logs.forEach(l => {
+        if (CURRENCIES[l.c] === undefined) {
+            const t = d.targets.find(t => t.id === l.tId || (!l.tId && t.name === l.t));
+            l.c = t ? t.cur : d.baseCur;
+        }
+    });
+    d.v2 = 1;
+    return d;
+}
+
+let db;
+try { db = normalize(JSON.parse(localStorage.getItem('ss_ultra_db')) || {}); } catch (e) { db = normalize({}); }
+
+// Exchange rates (cached, refreshed every 6h when online)
+let fx; try { fx = JSON.parse(localStorage.getItem('ss_ultra_fx')); } catch (e) {}
+if (!fx || !fx.r) fx = { t: 0, r: FALLBACK_RATES };
+const rate = c => fx.r[c] || FALLBACK_RATES[c] || 1;
+const convert = (a, from, to) => from === to ? a : a / rate(from) * rate(to);
+async function refreshRates() {
+    if (Date.now() - fx.t < 6 * 3600e3) return;
+    try {
+        const j = await (await fetch('https://open.er-api.com/v6/latest/USD')).json();
+        if (j.result === 'success' && j.rates) {
+            fx = { t: Date.now(), r: j.rates };
+            localStorage.setItem('ss_ultra_fx', JSON.stringify(fx));
+            render();
+        }
+    } catch (e) { /* offline: keep cached/fallback rates */ }
+}
+
+const dec = c => CURRENCIES[c] ?? 2;
+const round = (a, c) => { const f = 10 ** dec(c); return Math.round((a + Number.EPSILON) * f) / f; };
+const fmt = (a, c, code) => {
+    const o = new Intl.NumberFormat('en-US', { style: 'currency', currency: c, currencyDisplay: code ? 'code' : 'symbol', minimumFractionDigits: dec(c), maximumFractionDigits: dec(c) }).format(a);
+    return code ? o.replace(/\u00a0/g, ' ') : o;
+};
+const days = n => `${n} ${n === 1 ? 'Day' : 'Days'}`;
+const isMixed = () => db.targets.some(t => t.cur !== db.baseCur);
+const totalBase = () => db.targets.reduce((a, t) => a + convert(t.saved, t.cur, db.baseCur), 0);
+const tierOf = () => {
+    const usd = db.targets.reduce((a, t) => a + convert(t.saved, t.cur, 'USD'), 0);
+    return usd > 5000 ? 'Platinum' : usd > 1000 ? 'Gold' : usd > 250 ? 'Silver' : 'Bronze';
+};
+const TOOLTIP = { callbacks: { label: c => fmt(c.parsed.y, db.baseCur) } };
+
+// Global state for pagination
 let currentPage = 1;
 const itemsPerPage = 3;
 
 /* --- INPUT FORMATTERS --- */
-function formatRupiah(input) {
-    let value = input.value.replace(/[^,\d]/g, '').toString();
-    if(value) {
-        input.value = parseInt(value, 10).toLocaleString('id-ID');
-    } else {
-        input.value = '';
-    }
+function curOf(input) {
+    if (input.id === 'saveAmt') return (db.targets[document.getElementById('saveTo').value] || {}).cur || db.baseCur;
+    return document.getElementById(input.id === 'ntGoal' ? 'ntCur' : 'oCur').value;
 }
+function formatAmount(input) {
+    const [i = '', ...rest] = input.value.replace(/[^\d.]/g, '').split('.');
+    let out = i.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (dec(curOf(input)) > 0 && rest.length) out += '.' + rest.join('').slice(0, dec(curOf(input)));
+    input.value = out;
+}
+function getNominal(id) { return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0; }
 
-function getNominal(id) {
-    let val = document.getElementById(id).value.replace(/\./g, '');
-    return parseInt(val, 10) || 0;
+function fillCurrencySelects() {
+    let names; try { names = new Intl.DisplayNames(['en'], { type: 'currency' }); } catch (e) {}
+    const opts = Object.keys(CURRENCIES).sort().map(c => `<option value="${c}">${c}${names ? ' – ' + names.of(c) : ''}</option>`).join('');
+    ['oCur', 'ntCur', 'baseCur'].forEach(id => { const el = document.getElementById(id); el.innerHTML = opts; el.value = db.baseCur; });
+}
+function setBaseCur(c) {
+    db.baseCur = c;
+    document.getElementById('ntCur').value = c;
+    save();
+    showToast(`Base currency set to ${c}`, '💱');
 }
 
 /* --- SYSTEM SECURITY & HELPERS --- */
@@ -589,24 +659,29 @@ function nextStep(s) {
     const n = document.getElementById('oName').value;
     const g = getNominal('input_oGoal');
     
-    if(s === 3 && (!n || !g || g <= 0)) return showToast("Isi nama target dan nominal lebih dari Rp0!", "❌");
+    if(s === 3 && (!n || !g || g <= 0)) return showToast("Enter a goal name and an amount greater than 0!", "❌");
     
     document.querySelectorAll('.wiz-step').forEach(el => el.style.display = 'none'); 
     document.getElementById('step'+s).style.display = 'block'; 
 }
 
-function initApp() { 
-    const n = escapeHTML(document.getElementById('oName').value);
-    const g = getNominal('input_oGoal');
+function initApp() {
+    const n = document.getElementById('oName').value.trim();
+    const cur = document.getElementById('oCur').value;
+    const g = round(getNominal('input_oGoal'), cur);
     const activeDays = Array.from(document.querySelectorAll('#wizDayPicker .day-opt.active')).map(el => parseInt(el.dataset.day));
-    
-    if(n && g > 0 && activeDays.length > 0) { 
-        db.targets.push({name:n, goal:g, saved:0, schedule: activeDays, id: generateUID()}); 
-        save(); 
+
+    if (n && g > 0 && activeDays.length > 0) {
+        if (!db.targets.length) {
+            db.baseCur = cur;
+            document.getElementById('baseCur').value = document.getElementById('ntCur').value = cur;
+        }
+        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID() });
+        save();
         document.getElementById('wizard').style.display = 'none';
-        showToast("Sistem Zenith Diaktifkan!", "🚀");
-    } else { 
-        showToast("Pastikan target > Rp0 dan pilih minimal 1 hari!", "❗"); 
+        showToast("Zenith system activated!", "🚀");
+    } else {
+        showToast("Enter a goal amount above 0 and pick at least 1 day!", "❗");
     }
 }
 
@@ -626,73 +701,74 @@ function toggleTheme() {
 }
 
 /* --- CORE TRANSACTIONS --- */
+function fillSaveTo() {
+    document.getElementById('saveTo').innerHTML = db.targets.map((t, i) => `<option value="${i}">${escapeHTML(t.name)} (${t.cur})</option>`).join('');
+    updateSaveHint();
+}
+function updateSaveHint() {
+    const el = document.getElementById('saveAmt');
+    const t = db.targets[document.getElementById('saveTo').value];
+    el.placeholder = `Amount${t ? ' (' + t.cur + ')' : ''}`;
+    formatAmount(el);
+}
+
 function handleSaveAction() {
-    const idx = document.getElementById('saveTo').value;
-    let rawAmt = getNominal('saveAmt');
-    
-    if(!rawAmt || rawAmt === 0) return showToast("Masukkan nominal valid", "❗");
-    
-    let amt = Math.abs(rawAmt); 
+    const t = db.targets[document.getElementById('saveTo').value];
+    if (!t) return showToast("Create a goal first!", "🎯");
+    const amt = round(Math.abs(getNominal('saveAmt')), t.cur);
+    if (amt <= 0) return showToast("Enter a valid amount", "❗");
     const type = document.getElementById('saveType').value;
-    
-    if(type === 'out') {
-        if(db.targets[idx].saved < amt) { showToast("Saldo Tidak Cukup", "❌"); return; }
-        db.targets[idx].saved -= amt;
+
+    if (type === 'out') {
+        if (t.saved < amt) return showToast("Insufficient balance", "❌");
+        t.saved = round(t.saved - amt, t.cur);
     } else {
-        db.targets[idx].saved += amt;
+        t.saved = round(t.saved + amt, t.cur);
     }
-    
+
     const now = new Date();
     const todayStr = now.toDateString();
-    
-    if(type === 'in') {
-        const targetSchedule = db.targets[idx].schedule || [1,2,3,4,5];
-        if (db.lastDate !== todayStr && targetSchedule.includes(now.getDay())) {
-            db.streak++;
-            db.lastDate = todayStr;
-        }
+    if (type === 'in' && db.lastDate !== todayStr && (t.schedule || [1,2,3,4,5]).includes(now.getDay())) {
+        db.streak++;
+        db.lastDate = todayStr;
+        db.bestStreak = Math.max(db.bestStreak || 0, db.streak); // FIX: best streak now updates immediately
     }
-    
-    db.logs.push({ 
-        d: now.toISOString(), 
-        v: type === 'out' ? -amt : amt, 
-        t: db.targets[idx].name, 
-        tId: db.targets[idx].id
-    });
-    
+
+    db.logs.push({ d: now.toISOString(), v: type === 'out' ? -amt : amt, c: t.cur, t: t.name, tId: t.id });
     closeModal('saveModal');
     document.getElementById('saveAmt').value = '';
     save();
-    showToast(type === 'in' ? "Tabungan Berhasil!" : "Penarikan Berhasil!", type === 'in' ? "💰" : "💸");
+    showToast(type === 'in' ? "Deposit successful!" : "Withdrawal successful!", type === 'in' ? "💰" : "💸");
 }
 
 function doAddTarget() {
-    const n = document.getElementById('ntName').value;
-    const g = getNominal('ntGoal');
+    const n = document.getElementById('ntName').value.trim();
+    const cur = document.getElementById('ntCur').value;
+    const g = round(getNominal('ntGoal'), cur);
     const activeDays = Array.from(document.querySelectorAll('#targetDayPicker .day-opt.active')).map(el => parseInt(el.dataset.day));
-    
-    if(n && g > 0 && activeDays.length > 0) {
-        db.targets.push({name: escapeHTML(n), goal:g, saved:0, schedule: activeDays, id: generateUID()});
-        save(); 
+
+    if (n && g > 0 && activeDays.length > 0) {
+        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID() });
+        save();
         closeModal('targetModal');
-        document.getElementById('ntName').value = ''; 
+        document.getElementById('ntName').value = '';
         document.getElementById('ntGoal').value = '';
-        showToast("Target Baru Ditambahkan", "🎯");
-    } else { 
-        showToast("Lengkapi data dan pastikan nominal lebih dari 0!", "❗"); 
+        showToast("New goal added", "🎯");
+    } else {
+        showToast("Fill in all fields and make sure the amount is above 0!", "❗");
     }
 }
 
 function deleteTarget(realIndex) { 
     const target = db.targets[realIndex];
-    showConfirm("Hapus Target?", "Data tabungan dan histori transaksi target ini akan hilang permanen.", "🗑️", () => {
+    showConfirm("Delete Goal?", "This goal's savings and transaction history will be permanently deleted.", "🗑️", () => {
         db.logs = db.logs.filter(l => !(l.tId === target.id || (!l.tId && l.t === target.name)));
         
         db.targets.splice(realIndex, 1);
         const maxPage = Math.ceil(db.targets.length / itemsPerPage) || 1;
         if (currentPage > maxPage) currentPage = maxPage;
         save();
-        showToast("Target dihapus", "🚮");
+        showToast("Goal deleted", "🚮");
     });
 }
 
@@ -703,7 +779,7 @@ function save() {
 }
 
 function render() {
-    // FIX: Reset state wizard jika target kosong
+    // FIX: Reset wizard state when there are no goals
     if (db.targets.length === 0) {
         document.getElementById('wizard').style.display = 'flex';
         document.querySelectorAll('.wiz-step').forEach(el => el.style.display = 'none');
@@ -727,9 +803,9 @@ function render() {
 
     list.innerHTML = paginatedTargets.map((t, i) => {
         const realIndex = startIndex + i;
-        const p = Math.max(0, Math.min((t.saved/t.goal)*100, 100)).toFixed(1);
-        const dayLabels = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
-        const schedHint = t.schedule ? t.schedule.map(d => dayLabels[d]).join(", ") : "Hari Kerja";
+        const p = t.goal > 0 ? Math.max(0, Math.min((t.saved / t.goal) * 100, 100)).toFixed(1) : "0.0";
+        const dayLabels = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+        const schedHint = t.schedule ? t.schedule.map(d => dayLabels[d]).join(", ") : "Weekdays";
         const safeName = escapeHTML(t.name);
         
         return `
@@ -743,8 +819,8 @@ function render() {
                 </div>
                 <div class="p-bg"><div class="p-fill" style="width:${p}%"></div></div>
                 <div class="flex" style="font-size:12px; font-weight:700">
-                    <span>Rp ${t.saved.toLocaleString('id-ID')}</span>
-                    <span style="opacity:0.5">Target Rp ${t.goal.toLocaleString('id-ID')}</span>
+                    <span>${fmt(t.saved, t.cur)}</span>
+                    <span style="opacity:0.5">Goal ${fmt(t.goal, t.cur)}</span>
                 </div>
                 <div class="flex" style="font-size:10px; margin-top:12px; font-weight:800;">
                     <span style="color:var(--accent)">⚡ ${getEstimation(t)}</span>
@@ -767,14 +843,8 @@ function render() {
     renderHeatmap(); 
     renderLineChart();
     
-    const total = db.targets.reduce((a,b)=>a+b.saved, 0);
     const tierBadge = document.getElementById('levelBadge');
-    if (tierBadge) {
-        if(total > 5000000) tierBadge.innerText = "Platinum Tier";
-        else if(total > 1000000) tierBadge.innerText = "Gold Tier";
-        else if(total > 500000) tierBadge.innerText = "Silver Tier";
-        else tierBadge.innerText = "Bronze Tier";
-    }
+    if (tierBadge) tierBadge.innerText = `${tierOf()} Tier`;
 
     setTimeout(reveal, 100);
 }
@@ -788,23 +858,23 @@ function changePage(p) {
 /* --- ANALYTICS & STATS --- */
 function getEstimation(target) {
     const remaining = target.goal - target.saved;
-    if (remaining <= 0) return "Target Tercapai! 🏆";
+    if (remaining <= 0) return "Goal Reached! 🏆";
     
     const logs = db.logs.filter(l => (l.tId === target.id || (!l.tId && l.t === target.name)) && l.v > 0);
     
-    if (logs.length < 2) return "Menunggu data...";
+    if (logs.length < 2) return "Waiting for data...";
     const start = new Date(logs[0].d);
     const end = new Date(logs[logs.length-1].d);
     const days = Math.max(1, Math.round((end - start) / 86400000));
     const total = logs.reduce((s, l) => s + l.v, 0);
     const avg = total / days;
     
-    if (avg <= 0) return "Prediksi belum akurat";
+    if (avg <= 0) return "Estimate not available yet";
     
     const daysLeft = Math.ceil(remaining / avg);
-    if (!isFinite(daysLeft) || daysLeft <= 0) return "Prediksi belum akurat";
+    if (!isFinite(daysLeft) || daysLeft <= 0) return "Estimate not available yet";
     
-    return daysLeft > 30 ? `${(daysLeft/30).toFixed(1)} Bulan lagi` : `${daysLeft} Hari lagi`;
+    return daysLeft > 30 ? `${(daysLeft/30).toFixed(1)} months left` : `${daysLeft} days left`;
 }
 
 function renderHeatmap() {
@@ -815,7 +885,7 @@ function renderHeatmap() {
     db.logs.forEach(l => {
         const dateStr = new Date(l.d).toDateString();
         if(!logMap[dateStr]) logMap[dateStr] = { val: 0, count: 0 };
-        logMap[dateStr].val += l.v;
+        logMap[dateStr].val += convert(l.v, l.c, db.baseCur);
         logMap[dateStr].count += 1;
     });
     
@@ -823,7 +893,7 @@ function renderHeatmap() {
         const d = new Date(); 
         d.setDate(d.getDate() - (20-i));
         const dateStr = d.toDateString(); 
-        const displayDate = d.toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}); 
+        const displayDate = d.toLocaleDateString('en-US', {day: 'numeric', month: 'short'}); 
         
         const dayData = logMap[dateStr] || { val: 0, count: 0 };
         const hasActivity = dayData.count > 0;
@@ -834,9 +904,9 @@ function renderHeatmap() {
         c.onclick = () => {
             if (hasActivity) {
                 const icon = dayData.val >= 0 ? '📈' : '📉';
-                showToast(`${displayDate} | ${dayData.count} Trx (Net: Rp ${Math.abs(dayData.val).toLocaleString('id-ID')})`, icon);
+                showToast(`${displayDate} | ${dayData.count} txn${dayData.count > 1 ? 's' : ''} (Net: ${fmt(Math.abs(dayData.val), db.baseCur)})`, icon);
             } else {
-                showToast(`${displayDate} | Belum ada aktivitas`, '💤');
+                showToast(`${displayDate} | No activity`, '💤');
             }
         };
         
@@ -848,17 +918,19 @@ function renderHeatmap() {
 let lineChart, barChart;
 function renderLineChart() {
     const ctx = document.getElementById('mainChart').getContext('2d');
-    const lastData = db.logs.slice(-10).map(l => l.v);
+    const lastData = db.logs.slice(-10).map(l => round(convert(l.v, l.c, db.baseCur), db.baseCur));
     if(lineChart) lineChart.destroy();
-    lineChart = new Chart(ctx, { type: 'line', data: { labels: lastData.map(()=>""), datasets: [{ data: lastData, borderColor: '#10b981', tension: 0.4, fill: true, backgroundColor: 'rgba(16,185,129,0.1)', pointRadius: 0 }] }, options: { animation: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { display: false } } } });
+    lineChart = new Chart(ctx, { type: 'line', data: { labels: lastData.map(()=>""), datasets: [{ data: lastData, borderColor: '#10b981', tension: 0.4, fill: true, backgroundColor: 'rgba(16,185,129,0.1)', pointRadius: 0 }] }, options: { animation: false, plugins: { legend: { display: false }, tooltip: TOOLTIP }, scales: { y: { display: false }, x: { display: false } } } });
 }
 
 function openStats() {
-    const total = db.targets.reduce((a,b)=>a+b.saved, 0);
-    document.getElementById('statTotal').innerText = `Rp ${total.toLocaleString('id-ID')}`;
-    document.getElementById('statStreak').innerText = `${db.streak} Days`;
-    const hBody = document.getElementById('historyBody');
-    hBody.innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString('id-ID',{day:'2-digit', month:'short'})}</td><td><b>${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${l.v.toLocaleString('id-ID')}</td></tr>`).join('');
+    document.getElementById('statTotal').innerText = (isMixed() ? '≈ ' : '') + fmt(totalBase(), db.baseCur);
+    document.getElementById('statStreak').innerText = days(db.streak);
+    const by = {};
+    db.targets.forEach(t => by[t.cur] = round((by[t.cur] || 0) + t.saved, t.cur));
+    document.getElementById('statBreakdown').innerText = Object.entries(by).map(([c, v]) => fmt(v, c)).join('  •  ');
+    document.getElementById('fxNote').innerText = !isMixed() ? '' : (fx.t ? `Exchange rates updated ${new Date(fx.t).toLocaleString('en-US')}` : 'Exchange rates are approximate (offline)');
+    document.getElementById('historyBody').innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString('en-US', {day:'2-digit', month:'short'})}</td><td><b>${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${fmt(l.v, l.c)}</td></tr>`).join('');
     openModal('statsModal');
     setTimeout(renderBarChart, 400);
 }
@@ -867,11 +939,11 @@ function renderBarChart() {
     const ctx = document.getElementById('barChart').getContext('2d');
     const dataMap = {};
     db.logs.slice(-10).forEach(l => {
-        const d = new Date(l.d).toLocaleDateString('id-ID', {day:'2-digit', month:'short'});
-        dataMap[d] = (dataMap[d] || 0) + Math.abs(l.v);
+        const d = new Date(l.d).toLocaleDateString('en-US', {day:'2-digit', month:'short'});
+        dataMap[d] = (dataMap[d] || 0) + Math.abs(convert(l.v, l.c, db.baseCur));
     });
     if(barChart) barChart.destroy();
-    barChart = new Chart(ctx, { type: 'bar', data: { labels: Object.keys(dataMap), datasets: [{ data: Object.values(dataMap), backgroundColor: '#10b981', borderRadius: 8 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } } });
+    barChart = new Chart(ctx, { type: 'bar', data: { labels: Object.keys(dataMap), datasets: [{ data: Object.values(dataMap), backgroundColor: '#10b981', borderRadius: 8 }] }, options: { plugins: { legend: { display: false }, tooltip: TOOLTIP }, scales: { y: { display: false }, x: { grid: { display: false } } } } });
 }
 
 /* --- EXPORT & SHARE --- */
@@ -879,27 +951,22 @@ function shareWebsite() {
     if (navigator.share) {
         navigator.share({
             title: 'Zenith Ultra',
-            text: 'Kelola keuanganmu dengan arsitektur masa depan di Zenith Ultra!',
+            text: 'Manage your money with future-ready financial architecture at Zenith Ultra!',
             url: window.location.href
         }).catch(console.error);
     } else {
         navigator.clipboard.writeText(window.location.href);
-        showToast("Link disalin ke clipboard!");
+        showToast("Link copied to clipboard!");
     }
 }
 
 function openShare() {
     closeModal('exportModal');
-    const total = db.targets.reduce((a,b)=>a+b.saved, 0);
-    const primaryTarget = db.targets[0] ? db.targets[0].name : "Zenith User";
-    
-    document.getElementById('sT_assets').innerText = `Rp ${total.toLocaleString('id-ID')}`;
-    document.getElementById('sT_streak').innerText = `${db.streak} DAYS`;
-    document.getElementById('sT_title').innerText = primaryTarget.toUpperCase();
-    document.getElementById('sT_tier').innerText = total > 1000000 ? "PLATINUM" : "GOLD MEMBER";
-    
-    document.getElementById('sT_date').innerText = new Date().toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}).toUpperCase();
-    
+    document.getElementById('sT_assets').innerText = (isMixed() ? '≈ ' : '') + fmt(totalBase(), db.baseCur);
+    document.getElementById('sT_streak').innerText = days(db.streak).toUpperCase();
+    document.getElementById('sT_title').innerText = (db.targets[0] ? db.targets[0].name : "Zenith User").toUpperCase();
+    document.getElementById('sT_tier').innerText = tierOf().toUpperCase() + ' TIER'; // FIX: now matches the tier badge
+    document.getElementById('sT_date').innerText = new Date().toLocaleDateString('en-US', {day: '2-digit', month: 'short', year: 'numeric'}).toUpperCase();
     openModal('shareModal');
 }
 
@@ -912,7 +979,7 @@ async function downloadShareCard() {
     
     area.style.transform = "none";
     btn.disabled = true;
-    btn.innerHTML = "⏳ Memproses...";
+    btn.innerHTML = "⏳ Processing...";
 
     await new Promise(r => setTimeout(r, 50));
 
@@ -936,7 +1003,7 @@ async function downloadShareCard() {
         link.click();
         document.body.removeChild(link);
         
-        const shareText = `Tembus target finansialku di Zenith Ultra! 🔥\nBangun arsitektur finansial masa depanmu di sini: https://zenith-ultra-save.netlify.app/`;
+        const shareText = `I just hit my financial goals with Zenith Ultra! 🔥\nBuild your future financial architecture here: https://zenith-ultra-save.netlify.app/`;
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
@@ -945,23 +1012,23 @@ async function downloadShareCard() {
                     text: shareText,
                     files: [file]
                 });
-                showToast("Gambar Tersimpan & Dibagikan!", "🚀");
+                showToast("Image saved & shared!", "🚀");
             } catch (shareError) {
                 if (shareError.name !== 'AbortError') {
                     console.error("Share error:", shareError);
                 } else {
-                    showToast("Gambar Berhasil Disimpan", "📸");
+                    showToast("Image saved successfully", "📸");
                 }
             }
         } else {
-            showToast("Gambar Berhasil Disimpan", "📸");
+            showToast("Image saved successfully", "📸");
         }
         
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 
     } catch (error) {
         console.error("Capture error:", error);
-        showToast("Gagal memproses gambar", "❌");
+        showToast("Failed to process image", "❌");
     } finally {
         area.style.transform = originalTransform;
         btn.disabled = false;
@@ -970,25 +1037,29 @@ async function downloadShareCard() {
 }
 
 function handleExport(type) {
-    if(type === 'pdf') {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-            return showToast("Modul PDF sedang dimuat, coba sesaat lagi!", "⚠️");
-        }
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
-        doc.text("Laporan Zenith Ultra", 10, 10);
-        const data = db.targets.map(t => [t.name, `Rp ${t.saved.toLocaleString('id-ID')}`, `Rp ${t.goal.toLocaleString('id-ID')}`]);
-        doc.autoTable({ head: [['Target', 'Tersimpan', 'Goal']], body: data });
+    if (type === 'pdf') {
+        if (!window.jspdf || !window.jspdf.jsPDF) return showToast("PDF module is still loading, try again shortly!", "⚠️");
+        const doc = new window.jspdf.jsPDF();
+        doc.text("Zenith Ultra Report", 14, 16);
+        doc.setFontSize(9);
+        doc.text(`Generated ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`, 14, 22);
+        doc.autoTable({
+            startY: 28,
+            head: [['Goal', 'Saved', 'Target']],
+            body: db.targets.map(t => [t.name, fmt(t.saved, t.cur, true), fmt(t.goal, t.cur, true)]),
+            foot: [[`Total (${db.baseCur}${isMixed() ? ', approx.' : ''})`, fmt(totalBase(), db.baseCur, true), '']]
+        });
         doc.save('Zenith-Report.pdf');
-        showToast("PDF Berhasil Dibuat");
+        showToast("PDF created");
     } else {
-        let csv = "Nama,Tersimpan,Target\n";
-        db.targets.forEach(t => { csv += `"${escapeHTML(t.name)}",${t.saved},${t.goal}\n` });
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
+        // FIX: proper CSV quoting (no HTML-escaping), formula-injection guard, UTF-8 BOM for Excel
+        const esc = v => { let t = String(v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+        const csv = "Name,Currency,Saved,Goal\n" + db.targets.map(t => [esc(t.name), t.cur, t.saved, t.goal].join(',')).join('\n');
+        const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
         const a = document.createElement('a');
         a.href = url; a.download = 'Zenith-Data.csv'; a.click();
-        showToast("Excel Berhasil Dibuat");
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("CSV created");
     }
 }
 
@@ -997,9 +1068,9 @@ function backupData() {
     try {
         const base64Data = btoa(unescape(encodeURIComponent(JSON.stringify(db))));
         navigator.clipboard.writeText(base64Data).then(() => {
-            showToast("Kode backup (Base64) disalin!", "📋");
+            showToast("Backup code (Base64) copied!", "📋");
         });
-    } catch (e) { showToast("Gagal menyalin kode", "❌"); }
+    } catch (e) { showToast("Failed to copy code", "❌"); }
 }
 
 function downloadJSON() {
@@ -1012,7 +1083,7 @@ function downloadJSON() {
     document.body.appendChild(dlAnchor);
     dlAnchor.click();
     document.body.removeChild(dlAnchor);
-    showToast("File JSON berhasil diunduh", "📄");
+    showToast("JSON file downloaded", "📄");
 }
 
 function restoreFromCode() {
@@ -1029,10 +1100,10 @@ function submitRestoreCode() {
             closeModal('promptModal');
             processRestore(decoded);
         } catch(e) { 
-            showToast("Kode tidak valid atau rusak!", "❌"); 
+            showToast("Invalid or corrupted code!", "❌"); 
         }
     } else {
-        showToast("Masukkan kode terlebih dahulu!", "⚠️");
+        showToast("Please enter a code first!", "⚠️");
     }
 }
 
@@ -1049,27 +1120,27 @@ function processRestore(jsonString) {
     try {
         const data = JSON.parse(jsonString);
         if (data && Array.isArray(data.targets) && Array.isArray(data.logs)) {
-            showConfirm("Konfirmasi Restore", "Data saat ini akan dihapus dan diganti dengan data cadangan. Lanjutkan?", "⚠️", () => {
-                db = { ...defaultDbTemplate, ...data };
+            showConfirm("Confirm Restore", "Your current data will be erased and replaced with the backup. Continue?", "⚠️", () => {
+                db = normalize(data);
                 save();
-                showToast("Sistem Berhasil Dipulihkan!", "✅");
+                showToast("System restored successfully!", "✅");
                 setTimeout(() => location.reload(), 1000);
             });
         } else {
-            throw new Error("Struktur data tidak valid");
+            throw new Error("Invalid data structure");
         }
     } catch (e) {
-        showToast("Gagal memproses data! Pastikan format benar.", "❌");
+        showToast("Failed to process data! Make sure the format is correct.", "❌");
     }
 }
 
 /* --- UI HELPERS --- */
 function openModal(id) {
     const m = document.getElementById(id);
-    if(id === 'saveModal' && db.targets.length === 0) return showToast("Buat target dulu!", "🎯");
+    if(id === 'saveModal' && db.targets.length === 0) return showToast("Create a goal first!", "🎯");
     m.style.display = 'flex';
     setTimeout(() => m.classList.add('active'), 10);
-    if(id === 'saveModal') document.getElementById('saveTo').innerHTML = db.targets.map((t,i) => `<option value="${i}">${escapeHTML(t.name)}</option>`).join('');
+    if(id === 'saveModal') fillSaveTo();
 }
 
 function closeModal(id) {
@@ -1103,8 +1174,8 @@ function reveal() {
 
 /* --- STREAK LOGIC --- */
 function openStreakAnalysis() {
-    document.getElementById('sa_current').innerText = `${db.streak} Hari`;
-    document.getElementById('sa_highest').innerText = `${db.bestStreak || db.streak} Hari`;
+    document.getElementById('sa_current').innerText = days(db.streak);
+    document.getElementById('sa_highest').innerText = days(db.bestStreak || db.streak);
     openModal('streakModal');
 }
 
@@ -1124,24 +1195,24 @@ function validateStreak() {
             
             while(checkDate < now) {
                 if(tSched.has(checkDate.getDay())) { 
-                    anyMissed = true; // Jika ada 1 saja jadwal target yang terlewat
+                    anyMissed = true; // At least one scheduled day was missed
                     break; 
                 }
                 checkDate.setDate(checkDate.getDate() + 1);
             }
             
             if(anyMissed) {
-                break; // Keluar dari loop utama jika sudah ketahuan ada yang bolong
+                break; // Exit the main loop once a gap is found
             }
         }
 
                if((anyMissed && db.targets.length > 0) || db.targets.length === 0) {
-        // FIX: Simpan rekor tertinggi sebelum di-reset
+        // FIX: Save the best streak before resetting
         if (!db.bestStreak || db.streak > db.bestStreak) db.bestStreak = db.streak;
         
-        db.streak = 0; // FIX: Reset angka streak menjadi 0
+        db.streak = 0; // FIX: Reset the streak to 0
         save(); 
-        showToast("Streak Terputus!", "🔥");
+        showToast("Streak Broken!", "🔥");
     } else {
 
         if (!db.bestStreak || db.streak > db.bestStreak) {
@@ -1153,9 +1224,11 @@ function validateStreak() {
 
 /* --- INITIALIZATION & EVENTS --- */
 window.addEventListener("scroll", reveal);
+fillCurrencySelects();
 validateStreak();
 if(db.theme === 'light') document.body.classList.add('light-mode');
 render();
+refreshRates();
 
 window.onclick = function(event) {
     if (event.target.classList.contains('modal')) {
@@ -1178,12 +1251,12 @@ document.getElementById('zenith-contact-form').addEventListener('submit', async 
         if (response.ok) {
             document.getElementById('contact-success').style.display = 'block';
             form.reset();
-            showToast("Pesan berhasil dikirim!", "📨");
+            showToast("Message sent successfully!", "📨");
         } else {
-            showToast("Gagal mengirim pesan!", "❌");
+            showToast("Failed to send message!", "❌");
         }
     } catch (error) {
-        showToast("Terjadi kesalahan jaringan!", "⚠️");
+        showToast("Network error!", "⚠️");
     }
 });
 
@@ -1191,8 +1264,8 @@ document.getElementById('zenith-contact-form').addEventListener('submit', async 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
-      .then(reg => console.log('Zenith Ultra PWA Aktif!'))
-      .catch(err => console.log('PWA Gagal:', err));
+      .then(reg => console.log('Zenith Ultra PWA active!'))
+      .catch(err => console.log('PWA failed:', err));
   });
 }
 
