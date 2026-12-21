@@ -214,6 +214,7 @@
         <h1 style="color:var(--prim); font-size: 48px; margin-bottom:10px; letter-spacing: -2px;">Zenith.</h1>
         <p style="opacity:0.7; font-size: 18px;">Your future financial architecture.</p>
         <button class="btn btn-prim" onclick="nextStep(2)" style="margin: 30px auto; width: 220px; border-radius: 100px;">Get Started</button>
+        <select id="langSelW" onchange="setLang(this.value)" style="width:auto; margin:0 auto; padding:10px 14px; font-size:13px;"></select>
     </div>
     <div class="wiz-step" id="step2" style="display:none">
         <span style="font-size: 40px;">🎯</span>
@@ -273,14 +274,14 @@
     <div id="page-about" class="page-content">
         <div class="card">
             <h3 style="color:var(--prim)">About Zenith Ultra</h3>
-            <p style="line-height:1.6; opacity:0.9;">Zenith Ultra is a personal finance platform built around the concept of <b>Financial Architecture</b>. It is designed for people who want to stay disciplined with their savings through gamification.</p>
+            <p data-h="about_p" style="line-height:1.6; opacity:0.9;">Zenith Ultra is a personal finance platform built around the concept of <b>Financial Architecture</b>. It is designed for people who want to stay disciplined with their savings through gamification.</p>
             <div class="modal-section-title">Key Features</div>
             <ul style="padding-left: 20px; line-height: 1.8;">
-                <li><b>Daily Streak:</b> Keep your saving momentum burning.</li>
-                <li><b>Activity Heatmap:</b> Visualize your contributions over time.</li>
-                <li><b>Premium Export:</b> Save your data as PDF or CSV (Excel-compatible).</li>
-                <li><b>Smart Estimation:</b> Estimate when you will reach each goal based on your trend.</li>
-                <li><b>Multi-Currency:</b> Track every goal in its own currency (30+ supported) with live exchange rates.</li>
+                <li data-h="f_streak"><b>Daily Streak:</b> Keep your saving momentum burning.</li>
+                <li data-h="f_heat"><b>Activity Heatmap:</b> Visualize your contributions over time.</li>
+                <li data-h="f_export"><b>Premium Export:</b> Save your data as PDF or CSV (Excel-compatible).</li>
+                <li data-h="f_est"><b>Smart Estimation:</b> Estimate when you will reach each goal based on your trend.</li>
+                <li data-h="f_multi"><b>Multi-Currency:</b> Track every goal in its own currency (30+ supported) with live exchange rates.</li>
             </ul>
         </div>
     </div>
@@ -288,7 +289,7 @@
     <div id="page-contact" class="page-content">
         <div class="card">
             <h3 style="color:var(--prim)">Contact Us</h3>
-            <p style="font-size:13px; opacity:0.7; margin-bottom:20px;">Have a question or suggestion? Send a message directly to our development team.</p>
+            <p data-h="contact_p" style="font-size:13px; opacity:0.7; margin-bottom:20px;">Have a question or suggestion? Send a message directly to our development team.</p>
             <div id="contact-success" style="display:none; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--prim); color: var(--prim); padding: 15px; border-radius: 16px; margin-bottom: 20px; text-align: center;">
                 <i class="fas fa-check-circle"></i> Message sent successfully!
             </div>
@@ -312,7 +313,7 @@
     <div id="page-privacy" class="page-content">
         <div class="card">
             <h3>Privacy Policy</h3>
-            <p style="font-size:14px; line-height:1.6; opacity:0.8;">
+            <p data-h="privacy_p" style="font-size:14px; line-height:1.6; opacity:0.8;">
                 Your data security is our priority. Zenith Ultra runs on an <b>Offline-First</b> principle. All of your transactions, goals, and history are stored in your device's local storage (LocalStorage). <br><br>
                 We do not upload your financial data to any server. The only network requests the app makes are to fetch public exchange rates (no personal or financial data is sent) and, if you use it, to send the Contact form. You have full control to export or delete your data at any time.
             </p>
@@ -322,7 +323,7 @@
     <div id="page-tos" class="page-content">
         <div class="card">
             <h3>Terms & Conditions</h3>
-            <p style="font-size:14px; line-height:1.6; opacity:0.8;">
+            <p data-h="tos_p" style="font-size:14px; line-height:1.6; opacity:0.8;">
                 By using Zenith Ultra, you understand that this app is a personal finance tracking tool. <br><br>
                 1. Users are fully responsible for the data they enter.<br>
                 2. We are not responsible for data loss caused by clearing the browser cache or device damage.<br>
@@ -355,6 +356,8 @@
         <h3 style="margin-top:0">Data Management</h3>
         <div class="modal-section-title">Base Currency (used for totals)</div>
         <select id="baseCur" onchange="setBaseCur(this.value)"></select>
+        <div class="modal-section-title">Language</div>
+        <select id="langSel" onchange="setLang(this.value)"></select>
         <div class="modal-section-title">Portfolio Data</div>
         <button class="btn btn-prim" onclick="handleExport('pdf')" style="margin-bottom:12px; background:#ef4444; color:white; width: 100%;">📕 Export Premium PDF</button>
         <button class="btn btn-prim" onclick="handleExport('excel')" style="margin-bottom:12px; background:#10b981; color:black; width: 100%;">📗 Export Excel (CSV)</button>
@@ -521,6 +524,44 @@
     </div>
 </div>
 <script>
+/* --- I18N (English is the source language; add a language = one LANGS/LOCALES entry + one dictionary) --- */
+const LANGS = { en: 'English', id: 'Bahasa Indonesia' };
+const LOCALES = { en: 'en-US', id: 'id-ID' };
+const I18N = {"id": {"Confirm": "Konfirmasi", "Cancel": "Batal", "Yes, Continue": "Ya, Lanjutkan", "Your future financial architecture.": "Arsitektur finansial masa depan Anda.", "Get Started": "Mulai Eksplorasi", "Your First Goal": "Target Utama", "What is the first big dream you want to reach?": "Apa impian besar pertama yang ingin dicapai?", "e.g. Emergency Fund": "Contoh: Dana Darurat", "Target Amount": "Nominal Target", "Next": "Lanjut", "Saving Schedule": "Jadwal Menabung", "Pick the specific days for this goal.": "Pilih hari spesifik untuk target ini.", "Mon": "Senin", "Tue": "Selasa", "Wed": "Rabu", "Thu": "Kamis", "Fri": "Jumat", "Sat": "Sabtu", "Sun": "Minggu", "Review Setup": "Tinjau Sistem", "All Set": "Sistem Siap", "Zenith is configured. Your streak is counted based on the days you selected.": "Zenith telah dikonfigurasi. Streak akan dihitung berdasarkan hari yang Anda pilih.", "Activate Zenith": "Aktifkan Zenith", "About Zenith Ultra": "Tentang Zenith Ultra", "Key Features": "Fitur Unggulan", "Contact Us": "Hubungi Kami", "Message sent successfully!": "Pesan berhasil dikirim!", "Full Name": "Nama Lengkap", "Your Email": "Email Anda", "Write your message here...": "Tulis pesan Anda di sini...", "Send Message": "Kirim Pesan Sekarang", "Privacy Policy": "Kebijakan Privasi", "Terms & Conditions": "Syarat & Ketentuan", "Home": "Beranda", "About": "Tentang", "Contact": "Kontak", "Privacy": "Privasi", "💰 TRANSACTION": "💰 TRANSAKSI", "Data Management": "Manajemen Data", "Portfolio Data": "Data Portofolio", "📕 Export Premium PDF": "📕 Ekspor PDF Premium", "📗 Export Excel (CSV)": "📗 Ekspor Excel", "📄 Save JSON File": "📄 Simpan File JSON", "📥 Restore from JSON": "📥 Pulihkan dari JSON", "Backup & Restore (Code)": "Backup & Restore (Kode)", "📤 Copy Backup Code": "📤 Salin Backup Kode", "📥 Restore from Code": "📥 Pulihkan dari Kode", "🔗 Share Achievement (Card)": "🔗 Bagikan Pencapaian (Card)", "🌐 Share Website Link": "🌐 Bagikan Link Website", "Close": "Tutup", "📸 Save & Share Image": "📸 Simpan & Bagikan Gambar", "Back": "Kembali", "New Transaction": "Input Transaksi", "💰 Deposit (Save)": "💰 Masuk (Nabung)", "💸 Withdraw": "💸 Keluar (Tarik)", "Amount": "Jumlah", "Submit Transaction": "Proses Transaksi", "🎯 New Goal": "🎯 Target Baru", "Item Name": "Nama Barang", "Choose Saving Days:": "Pilih Hari Menabung:", "Save Goal": "Simpan Target", "Paste your backup code (Base64) below:": "Tempel kode backup (Base64) Anda di bawah ini:", "Paste code here...": "Paste kode di sini...", "Restore Data": "Proses Pemulihan", "🔥 Streak Analysis": "🔥 Analisis Streak", "Keep your saving streak alive by following your goal schedule!": "Pertahankan konsistensi menabung Anda sesuai jadwal target!", "CURRENT STREAK": "STREAK SAAT INI", "BEST STREAK": "REKOR TERTINGGI", "Add Zenith to your Home Screen for instant access and a full offline experience.": "Tambahkan Zenith ke Home Screen perangkat Anda untuk akses instan dan pengalaman offline penuh.", "Install Now": "Install Sekarang", "Maybe Later": "Nanti Saja", "Amount ({0})": "Jumlah ({0})", "Goal {0}": "Target {0}", "Weekdays": "Hari Kerja", "Base Currency (used for totals)": "Mata Uang Dasar (untuk total)", "Language": "Bahasa", "Rates by Exchange Rate API": "Kurs oleh Exchange Rate API", "Zenith Ultra - Future Financial Architecture": "Zenith Ultra - Arsitektur Finansial Masa Depan", "Enter a goal name and an amount greater than 0!": "Isi nama target dan nominal lebih dari 0!", "Zenith system activated!": "Sistem Zenith Diaktifkan!", "Enter a goal amount above 0 and pick at least 1 day!": "Pastikan target > 0 dan pilih minimal 1 hari!", "Create a goal first!": "Buat target dulu!", "Enter a valid amount": "Masukkan nominal valid", "Insufficient balance": "Saldo Tidak Cukup", "Deposit successful!": "Tabungan Berhasil!", "Withdrawal successful!": "Penarikan Berhasil!", "New goal added": "Target Baru Ditambahkan", "Fill in all fields and make sure the amount is above 0!": "Lengkapi data dan pastikan nominal lebih dari 0!", "Delete Goal?": "Hapus Target?", "This goal's savings and transaction history will be permanently deleted.": "Data tabungan dan histori transaksi target ini akan hilang permanen.", "Goal deleted": "Target dihapus", "Goal Reached! 🏆": "Target Tercapai! 🏆", "Waiting for data...": "Menunggu data...", "Estimate not available yet": "Prediksi belum akurat", "{0} months left": "{0} Bulan lagi", "{0} days left": "{0} Hari lagi", "No activity": "Belum ada aktivitas", "{0} txn(s)": "{0} Trx", "{0} Day": "{0} Hari", "{0} Days": "{0} Hari", "Streak Broken!": "Streak Terputus!", "Exchange rates updated {0}": "Kurs diperbarui {0}", "Exchange rates are approximate (offline)": "Kurs hanya perkiraan (offline)", "Image saved & shared!": "Gambar Tersimpan & Dibagikan!", "Image saved successfully": "Gambar Berhasil Disimpan", "Failed to process image": "Gagal memproses gambar", "⏳ Processing...": "⏳ Memproses...", "PDF module is still loading, try again shortly!": "Modul PDF sedang dimuat, coba sesaat lagi!", "PDF created": "PDF Berhasil Dibuat", "CSV created": "CSV Berhasil Dibuat", "Zenith Ultra Report": "Laporan Zenith Ultra", "Generated {0}": "Dibuat {0}", "Goal": "Target", "Saved": "Tersimpan", "Target": "Target Dana", "approx.": "perkiraan", "Backup code (Base64) copied!": "Kode backup (Base64) disalin!", "Failed to copy code": "Gagal menyalin kode", "JSON file downloaded": "File JSON berhasil diunduh", "Invalid or corrupted code!": "Kode tidak valid atau rusak!", "Please enter a code first!": "Masukkan kode terlebih dahulu!", "Confirm Restore": "Konfirmasi Restore", "Your current data will be erased and replaced with the backup. Continue?": "Data saat ini akan dihapus dan diganti dengan data cadangan. Lanjutkan?", "System restored successfully!": "Sistem Berhasil Dipulihkan!", "Failed to process data! Make sure the format is correct.": "Gagal memproses data! Pastikan format benar.", "Manage your money with future-ready financial architecture at Zenith Ultra!": "Kelola keuanganmu dengan arsitektur masa depan di Zenith Ultra!", "Link copied to clipboard!": "Link disalin ke clipboard!", "Failed to send message!": "Gagal mengirim pesan!", "Network error!": "Terjadi kesalahan jaringan!", "Base currency set to {0}": "Mata uang dasar diubah ke {0}", "I just hit my financial goals with Zenith Ultra! 🔥\nBuild your future financial architecture here: https://zenith-ultra-save.netlify.app/": "Tembus target finansialku di Zenith Ultra! 🔥\nBangun arsitektur finansial masa depanmu di sini: https://zenith-ultra-save.netlify.app/", "about_p": "Zenith Ultra adalah platform manajemen keuangan personal yang mengusung konsep <b>Arsitektur Finansial<\/b>. Website ini dirancang untuk mereka yang ingin disiplin dalam menabung melalui sistem gamifikasi.", "f_streak": "<b>Daily Streak:<\/b> Menjaga momentum menabung Anda tetap membara.", "f_heat": "<b>Activity Heatmap:<\/b> Visualisasi kontribusi tabungan secara periodik.", "f_export": "<b>Premium Export:<\/b> Simpan data Anda dalam format PDF atau Excel.", "f_est": "<b>Smart Estimation:<\/b> Prediksi kapan target Anda akan tercapai berdasarkan tren.", "f_multi": "<b>Multi-Currency:<\/b> Catat setiap target dalam mata uangnya sendiri (30+ mata uang) dengan kurs real-time.", "contact_p": "Punya pertanyaan atau saran? Kirimkan pesan langsung kepada tim pengembang kami.", "privacy_p": "Keamanan data Anda adalah prioritas kami. Zenith Ultra beroperasi dengan prinsip <b>Offline-First<\/b>. Semua data transaksi, target, dan histori Anda disimpan di penyimpanan lokal (LocalStorage) perangkat Anda sendiri. <br><br>\nKami tidak mengunggah data finansial Anda ke server manapun. Satu-satunya permintaan jaringan adalah untuk mengambil kurs mata uang publik (tanpa mengirim data pribadi atau finansial) dan, jika Anda menggunakannya, untuk mengirim formulir Kontak. Anda memiliki kendali penuh untuk mengekspor atau menghapus data Anda kapan saja.", "tos_p": "Dengan menggunakan Zenith Ultra, Anda memahami bahwa aplikasi ini adalah alat bantu pencatatan finansial pribadi. <br><br>\n                1. Pengguna bertanggung jawab penuh atas data yang dimasukkan.<br>\n                2. Kami tidak bertanggung jawab atas kehilangan data akibat penghapusan cache browser atau kerusakan perangkat.<br>\n                3. Zenith Ultra bukan lembaga keuangan dan tidak mengelola dana nyata Anda.<br>\n                4. Kurs mata uang hanya sebagai referensi dan dapat berbeda dari kurs pasar atau bank yang sebenarnya."}};
+let lang = localStorage.getItem('ss_ultra_lang');
+if (!LANGS[lang]) lang = (navigator.language || '').toLowerCase().startsWith('id') ? 'id' : 'en';
+let LOC = LOCALES[lang];
+function tr(k, ...a) { return ((I18N[lang] || {})[k] || k).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const I18N_SKIP = '#targetList,#targetPagination,#historyBody,#custom-toast,#confirmTitle,#confirmMsg,#levelBadge,#stkVal,[id^=sT_],[id^=stat],[id^=sa_],#fxNote,#saveTo,#oCur,#ntCur,#baseCur,#langSel,#langSelW,script,style,textarea,[data-h]';
+const i18nOrig = new WeakMap();
+function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = tr('Zenith Ultra - Future Financial Architecture');
+    ['langSel', 'langSelW'].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+        el.value = lang;
+    });
+    document.querySelectorAll('[data-h]').forEach(el => {
+        if (el._en === undefined) el._en = el.innerHTML;
+        el.innerHTML = (I18N[lang] || {})[el.dataset.h] || el._en;
+    });
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+        if (n.parentElement.closest(I18N_SKIP)) continue;
+        if (!i18nOrig.has(n)) i18nOrig.set(n, n.nodeValue);
+        const o = i18nOrig.get(n), k = o.trim();
+        if (k) n.nodeValue = o.replace(k, () => tr(k));
+    }
+    document.querySelectorAll('[placeholder]').forEach(el => { if (el._ph === undefined) el._ph = el.placeholder; el.placeholder = tr(el._ph); });
+}
+function setLang(l) {
+    if (!LANGS[l]) return;
+    lang = l; LOC = LOCALES[l];
+    try { localStorage.setItem('ss_ultra_lang', l); } catch (e) {}
+    applyLang(); fillCurrencySelects(); render();
+}
+
 /* --- CURRENCIES, DATABASE & FORMATTING --- */
 // Currency code -> number of decimal places
 const CURRENCIES = { USD:2, EUR:2, GBP:2, JPY:0, IDR:0, MYR:2, SGD:2, AUD:2, CAD:2, CHF:2, CNY:2, HKD:2, INR:2, KRW:0, THB:2, PHP:2, VND:0, AED:2, SAR:2, BRL:2, MXN:2, TRY:2, ZAR:2, NZD:2, SEK:2, NOK:2, PLN:2, EGP:2, NGN:2, PKR:2, BDT:2 };
@@ -580,7 +621,7 @@ const fmt = (a, c, code) => {
     const o = new Intl.NumberFormat('en-US', { style: 'currency', currency: c, currencyDisplay: code ? 'code' : 'symbol', minimumFractionDigits: dec(c), maximumFractionDigits: dec(c) }).format(a);
     return code ? o.replace(/\u00a0/g, ' ') : o;
 };
-const days = n => `${n} ${n === 1 ? 'Day' : 'Days'}`;
+const days = n => tr(n === 1 ? '{0} Day' : '{0} Days', n);
 const isMixed = () => db.targets.some(t => t.cur !== db.baseCur);
 const totalBase = () => db.targets.reduce((a, t) => a + convert(t.saved, t.cur, db.baseCur), 0);
 const tierOf = () => {
@@ -607,15 +648,15 @@ function formatAmount(input) {
 function getNominal(id) { return parseFloat(document.getElementById(id).value.replace(/,/g, '')) || 0; }
 
 function fillCurrencySelects() {
-    let names; try { names = new Intl.DisplayNames(['en'], { type: 'currency' }); } catch (e) {}
+    let names; try { names = new Intl.DisplayNames([lang], { type: 'currency' }); } catch (e) {}
     const opts = Object.keys(CURRENCIES).sort().map(c => `<option value="${c}">${c}${names ? ' – ' + names.of(c) : ''}</option>`).join('');
-    ['oCur', 'ntCur', 'baseCur'].forEach(id => { const el = document.getElementById(id); el.innerHTML = opts; el.value = db.baseCur; });
+    ['oCur', 'ntCur', 'baseCur'].forEach(id => { const el = document.getElementById(id); const p = el.value; el.innerHTML = opts; el.value = p || db.baseCur; });
 }
 function setBaseCur(c) {
     db.baseCur = c;
     document.getElementById('ntCur').value = c;
     save();
-    showToast(`Base currency set to ${c}`, '💱');
+    showToast(tr('Base currency set to {0}', c), '💱');
 }
 
 /* --- SYSTEM SECURITY & HELPERS --- */
@@ -631,15 +672,15 @@ const generateUID = () => Date.now().toString(36) + Math.random().toString(36).s
 /* --- SYSTEM POPUP & TOAST --- */
 function showToast(msg, icon = '✅') {
     const toast = document.getElementById('custom-toast');
-    toast.innerHTML = `<span>${icon}</span> ${msg}`;
+    toast.innerHTML = `<span>${icon}</span> ${tr(msg)}`;
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
 let confirmCallback = null;
 function showConfirm(title, msg, icon, callback) {
-    document.getElementById('confirmTitle').innerText = title;
-    document.getElementById('confirmMsg').innerText = msg;
+    document.getElementById('confirmTitle').innerText = tr(title);
+    document.getElementById('confirmMsg').innerText = tr(msg);
     document.getElementById('confirmIcon').innerText = icon;
     confirmCallback = callback;
     openModal('confirmModal');
@@ -708,7 +749,7 @@ function fillSaveTo() {
 function updateSaveHint() {
     const el = document.getElementById('saveAmt');
     const t = db.targets[document.getElementById('saveTo').value];
-    el.placeholder = `Amount${t ? ' (' + t.cur + ')' : ''}`;
+    el.placeholder = t ? tr('Amount ({0})', t.cur) : tr('Amount');
     formatAmount(el);
 }
 
@@ -804,8 +845,8 @@ function render() {
     list.innerHTML = paginatedTargets.map((t, i) => {
         const realIndex = startIndex + i;
         const p = t.goal > 0 ? Math.max(0, Math.min((t.saved / t.goal) * 100, 100)).toFixed(1) : "0.0";
-        const dayLabels = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-        const schedHint = t.schedule ? t.schedule.map(d => dayLabels[d]).join(", ") : "Weekdays";
+        const dayLabels = [0,1,2,3,4,5,6].map(d => new Date(2023, 0, 1 + d).toLocaleDateString(LOC, { weekday: 'short' }));
+        const schedHint = t.schedule ? t.schedule.map(d => dayLabels[d]).join(", ") : tr("Weekdays");
         const safeName = escapeHTML(t.name);
         
         return `
@@ -820,7 +861,7 @@ function render() {
                 <div class="p-bg"><div class="p-fill" style="width:${p}%"></div></div>
                 <div class="flex" style="font-size:12px; font-weight:700">
                     <span>${fmt(t.saved, t.cur)}</span>
-                    <span style="opacity:0.5">Goal ${fmt(t.goal, t.cur)}</span>
+                    <span style="opacity:0.5">${tr('Goal {0}', fmt(t.goal, t.cur))}</span>
                 </div>
                 <div class="flex" style="font-size:10px; margin-top:12px; font-weight:800;">
                     <span style="color:var(--accent)">⚡ ${getEstimation(t)}</span>
@@ -858,23 +899,23 @@ function changePage(p) {
 /* --- ANALYTICS & STATS --- */
 function getEstimation(target) {
     const remaining = target.goal - target.saved;
-    if (remaining <= 0) return "Goal Reached! 🏆";
+    if (remaining <= 0) return tr("Goal Reached! 🏆");
     
     const logs = db.logs.filter(l => (l.tId === target.id || (!l.tId && l.t === target.name)) && l.v > 0);
     
-    if (logs.length < 2) return "Waiting for data...";
+    if (logs.length < 2) return tr("Waiting for data...");
     const start = new Date(logs[0].d);
     const end = new Date(logs[logs.length-1].d);
     const days = Math.max(1, Math.round((end - start) / 86400000));
     const total = logs.reduce((s, l) => s + l.v, 0);
     const avg = total / days;
     
-    if (avg <= 0) return "Estimate not available yet";
+    if (avg <= 0) return tr("Estimate not available yet");
     
     const daysLeft = Math.ceil(remaining / avg);
-    if (!isFinite(daysLeft) || daysLeft <= 0) return "Estimate not available yet";
+    if (!isFinite(daysLeft) || daysLeft <= 0) return tr("Estimate not available yet");
     
-    return daysLeft > 30 ? `${(daysLeft/30).toFixed(1)} months left` : `${daysLeft} days left`;
+    return daysLeft > 30 ? tr('{0} months left', (daysLeft/30).toFixed(1)) : tr('{0} days left', daysLeft);
 }
 
 function renderHeatmap() {
@@ -893,7 +934,7 @@ function renderHeatmap() {
         const d = new Date(); 
         d.setDate(d.getDate() - (20-i));
         const dateStr = d.toDateString(); 
-        const displayDate = d.toLocaleDateString('en-US', {day: 'numeric', month: 'short'}); 
+        const displayDate = d.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}); 
         
         const dayData = logMap[dateStr] || { val: 0, count: 0 };
         const hasActivity = dayData.count > 0;
@@ -904,9 +945,9 @@ function renderHeatmap() {
         c.onclick = () => {
             if (hasActivity) {
                 const icon = dayData.val >= 0 ? '📈' : '📉';
-                showToast(`${displayDate} | ${dayData.count} txn${dayData.count > 1 ? 's' : ''} (Net: ${fmt(Math.abs(dayData.val), db.baseCur)})`, icon);
+                showToast(`${displayDate} | ${tr('{0} txn(s)', dayData.count)} (${tr('Net')}: ${fmt(Math.abs(dayData.val), db.baseCur)})`, icon);
             } else {
-                showToast(`${displayDate} | No activity`, '💤');
+                showToast(`${displayDate} | ${tr('No activity')}`, '💤');
             }
         };
         
@@ -929,8 +970,8 @@ function openStats() {
     const by = {};
     db.targets.forEach(t => by[t.cur] = round((by[t.cur] || 0) + t.saved, t.cur));
     document.getElementById('statBreakdown').innerText = Object.entries(by).map(([c, v]) => fmt(v, c)).join('  •  ');
-    document.getElementById('fxNote').innerText = !isMixed() ? '' : (fx.t ? `Exchange rates updated ${new Date(fx.t).toLocaleString('en-US')}` : 'Exchange rates are approximate (offline)');
-    document.getElementById('historyBody').innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString('en-US', {day:'2-digit', month:'short'})}</td><td><b>${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${fmt(l.v, l.c)}</td></tr>`).join('');
+    document.getElementById('fxNote').innerText = !isMixed() ? '' : (fx.t ? tr('Exchange rates updated {0}', new Date(fx.t).toLocaleString(LOC)) : tr('Exchange rates are approximate (offline)'));
+    document.getElementById('historyBody').innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString(LOC, {day:'2-digit', month:'short'})}</td><td><b>${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${fmt(l.v, l.c)}</td></tr>`).join('');
     openModal('statsModal');
     setTimeout(renderBarChart, 400);
 }
@@ -939,7 +980,7 @@ function renderBarChart() {
     const ctx = document.getElementById('barChart').getContext('2d');
     const dataMap = {};
     db.logs.slice(-10).forEach(l => {
-        const d = new Date(l.d).toLocaleDateString('en-US', {day:'2-digit', month:'short'});
+        const d = new Date(l.d).toLocaleDateString(LOC, {day:'2-digit', month:'short'});
         dataMap[d] = (dataMap[d] || 0) + Math.abs(convert(l.v, l.c, db.baseCur));
     });
     if(barChart) barChart.destroy();
@@ -951,7 +992,7 @@ function shareWebsite() {
     if (navigator.share) {
         navigator.share({
             title: 'Zenith Ultra',
-            text: 'Manage your money with future-ready financial architecture at Zenith Ultra!',
+            text: tr('Manage your money with future-ready financial architecture at Zenith Ultra!'),
             url: window.location.href
         }).catch(console.error);
     } else {
@@ -966,7 +1007,7 @@ function openShare() {
     document.getElementById('sT_streak').innerText = days(db.streak).toUpperCase();
     document.getElementById('sT_title').innerText = (db.targets[0] ? db.targets[0].name : "Zenith User").toUpperCase();
     document.getElementById('sT_tier').innerText = tierOf().toUpperCase() + ' TIER'; // FIX: now matches the tier badge
-    document.getElementById('sT_date').innerText = new Date().toLocaleDateString('en-US', {day: '2-digit', month: 'short', year: 'numeric'}).toUpperCase();
+    document.getElementById('sT_date').innerText = new Date().toLocaleDateString(LOC, {day: '2-digit', month: 'short', year: 'numeric'}).toUpperCase();
     openModal('shareModal');
 }
 
@@ -979,7 +1020,7 @@ async function downloadShareCard() {
     
     area.style.transform = "none";
     btn.disabled = true;
-    btn.innerHTML = "⏳ Processing...";
+    btn.innerHTML = tr("⏳ Processing...");
 
     await new Promise(r => setTimeout(r, 50));
 
@@ -1003,7 +1044,7 @@ async function downloadShareCard() {
         link.click();
         document.body.removeChild(link);
         
-        const shareText = `I just hit my financial goals with Zenith Ultra! 🔥\nBuild your future financial architecture here: https://zenith-ultra-save.netlify.app/`;
+        const shareText = tr(`I just hit my financial goals with Zenith Ultra! 🔥\nBuild your future financial architecture here: https://zenith-ultra-save.netlify.app/`);
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
@@ -1040,14 +1081,14 @@ function handleExport(type) {
     if (type === 'pdf') {
         if (!window.jspdf || !window.jspdf.jsPDF) return showToast("PDF module is still loading, try again shortly!", "⚠️");
         const doc = new window.jspdf.jsPDF();
-        doc.text("Zenith Ultra Report", 14, 16);
+        doc.text(tr("Zenith Ultra Report"), 14, 16);
         doc.setFontSize(9);
-        doc.text(`Generated ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`, 14, 22);
+        doc.text(tr('Generated {0}', new Date().toLocaleDateString(LOC, { year: 'numeric', month: 'short', day: 'numeric' })), 14, 22);
         doc.autoTable({
             startY: 28,
-            head: [['Goal', 'Saved', 'Target']],
+            head: [['Goal', 'Saved', 'Target'].map(x => tr(x))],
             body: db.targets.map(t => [t.name, fmt(t.saved, t.cur, true), fmt(t.goal, t.cur, true)]),
-            foot: [[`Total (${db.baseCur}${isMixed() ? ', approx.' : ''})`, fmt(totalBase(), db.baseCur, true), '']]
+            foot: [[tr('Total ({0})', db.baseCur + (isMixed() ? ', ' + tr('approx.') : '')), fmt(totalBase(), db.baseCur, true), '']]
         });
         doc.save('Zenith-Report.pdf');
         showToast("PDF created");
@@ -1224,6 +1265,7 @@ function validateStreak() {
 
 /* --- INITIALIZATION & EVENTS --- */
 window.addEventListener("scroll", reveal);
+applyLang();
 fillCurrencySelects();
 validateStreak();
 if(db.theme === 'light') document.body.classList.add('light-mode');
