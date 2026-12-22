@@ -1361,12 +1361,21 @@ document.getElementById('zenith-contact-form').addEventListener('submit', async 
 
 /* --- PWA: SERVICE WORKER & ADD TO HOME SCREEN --- */
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg => console.log('Zenith Ultra PWA active!'))
-      .catch(err => console.log('PWA failed:', err));
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+
+      console.log('[Zenith] PWA active');
+
+      reg.addEventListener('updatefound', () => {
+        console.log('[Zenith] New version detected');
+      });
+
+    } catch (error) {
+      console.error('[Zenith] SW registration failed:', error);
+    }
   });
-}
+                                                         }
 
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
