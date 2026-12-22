@@ -39,11 +39,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&family=Noto+Sans+Arabic:wght@400;700;900&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Hebrew:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap">
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap">
     <style>       
         :root { --bg: #030712; --card: #111827; --text: #f9fafb; --prim: #10b981; --border: #1f2937; --sec: #374151; --accent: #f59e0b; --danger: #ef4444; --shadow: rgba(0,0,0,0.4); }
         .light-mode { --bg: #f3f4f6; --card: #ffffff; --text: #111827; --border: #e5e7eb; --prim: #059669; --sec: #d1d5db; --accent: #d97706; --shadow: rgba(0,0,0,0.1); }
         
-        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+:root { --cjk: 'Noto Sans SC'; --font: 'Noto Sans', var(--cjk), 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Thai', 'Noto Sans Tamil', 'Noto Sans Hebrew', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        :root:lang(ja) { --cjk: 'Noto Sans JP'; } :root:lang(ko) { --cjk: 'Noto Sans KR'; } :root:lang(zh-TW) { --cjk: 'Noto Sans TC'; }
+        :lang(ar) *, :lang(fa) *, :lang(ur) *, [dir=auto] { letter-spacing: normal !important; }
+        * { box-sizing: border-box; font-family: var(--font); transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 200px; overflow-x: hidden; scroll-behavior: smooth; }
         .reveal { opacity: 0; transform: translateY(30px); transition: all 0.6s ease-out; }
         .reveal.active { opacity: 1; transform: translateY(0); }
@@ -220,7 +227,7 @@
         <span style="font-size: 40px;">🎯</span>
         <h2>Your First Goal</h2>
         <p style="font-size:14px; opacity:0.6;">What is the first big dream you want to reach?</p>
-        <input type="text" id="oName" placeholder="e.g. Emergency Fund">
+        <input type="text" id="oName" dir="auto" placeholder="e.g. Emergency Fund">
         <select id="oCur" onchange="formatAmount(document.getElementById('input_oGoal'))"></select>
         <input type="text" inputmode="decimal" id="input_oGoal" placeholder="Target Amount" oninput="formatAmount(this)">
         <button class="btn btn-prim" onclick="nextStep(3)" style="margin: 10px auto; width: 100%; border-radius: 100px;">Next</button>
@@ -392,7 +399,7 @@
                     <div class="smart-chip"></div> 
                 </div>
 
-                <h2 style="margin: 15px 0 0 0; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase;" id="sT_title">My Portfolio</h2>
+                <h2 style="margin: 15px 0 0 0; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase;" id="sT_title" dir="auto">My Portfolio</h2>
                 
                 <div style="margin: 25px 0;">
                     <div style="font-size: 10px; opacity: 0.7; letter-spacing: 1.5px; margin-bottom: 5px;">TOTAL ASSET VALUE</div>
@@ -440,7 +447,7 @@
 <div id="targetModal" class="modal">
     <div class="modal-content">
         <h3 style="margin-top:0">🎯 New Goal</h3>
-        <input type="text" id="ntName" placeholder="Item Name">
+        <input type="text" id="ntName" dir="auto" placeholder="Item Name">
       <select id="ntCur" onchange="formatAmount(document.getElementById('ntGoal'))"></select>
         <input type="text" inputmode="decimal" id="ntGoal" placeholder="Target Amount" oninput="formatAmount(this)">
         <p style="font-size: 12px; opacity: 0.6; margin-bottom: 8px;">Choose Saving Days:</p>
@@ -536,6 +543,7 @@ const I18N_SKIP = '#targetList,#targetPagination,#historyBody,#custom-toast,#con
 const i18nOrig = new WeakMap();
 function applyLang() {
     document.documentElement.lang = lang;
+    document.documentElement.dir = /^(ar|fa|ur|he)\b/.test(lang) ? 'rtl' : 'ltr';
     document.title = tr('Zenith Ultra - Future Financial Architecture');
     ['langSel', 'langSelW'].forEach(id => {
         const el = document.getElementById(id);
@@ -592,6 +600,9 @@ function normalize(raw) {
         }
     });
     d.v2 = 1;
+    d.streak = Math.max(0, Math.floor(+d.streak) || 0);
+    d.bestStreak = Math.max(d.streak, Math.floor(+d.bestStreak) || 0);
+    if (isNaN(Date.parse(d.lastDate))) d.lastDate = null;
     return d;
 }
 
@@ -640,7 +651,7 @@ function curOf(input) {
     return document.getElementById(input.id === 'ntGoal' ? 'ntCur' : 'oCur').value;
 }
 function formatAmount(input) {
-    const [i = '', ...rest] = input.value.replace(/[^\d.]/g, '').split('.');
+    const [i = '', ...rest] = input.value.replace(/[٠-٩۰-۹０-９]/g, c => c.charCodeAt(0) & 15).replace(/[٫．]/g, '.').replace(/[^\d.]/g, '').split('.');
     let out = i.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     if (dec(curOf(input)) > 0 && rest.length) out += '.' + rest.join('').slice(0, dec(curOf(input)));
     input.value = out;
@@ -670,11 +681,13 @@ function escapeHTML(str) {
 const generateUID = () => Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
 
 /* --- SYSTEM POPUP & TOAST --- */
+let toastTimer;
 function showToast(msg, icon = '✅') {
     const toast = document.getElementById('custom-toast');
     toast.innerHTML = `<span>${icon}</span> ${tr(msg)}`;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
 let confirmCallback = null;
@@ -717,7 +730,7 @@ function initApp() {
             db.baseCur = cur;
             document.getElementById('baseCur').value = document.getElementById('ntCur').value = cur;
         }
-        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID() });
+        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID(), created: Date.now() });
         save();
         document.getElementById('wizard').style.display = 'none';
         showToast("Zenith system activated!", "🚀");
@@ -768,12 +781,7 @@ function handleSaveAction() {
     }
 
     const now = new Date();
-    const todayStr = now.toDateString();
-    if (type === 'in' && db.lastDate !== todayStr && (t.schedule || [1,2,3,4,5]).includes(now.getDay())) {
-        db.streak++;
-        db.lastDate = todayStr;
-        db.bestStreak = Math.max(db.bestStreak || 0, db.streak); // FIX: best streak now updates immediately
-    }
+    if (type === 'in') recordStreak(t);
 
     db.logs.push({ d: now.toISOString(), v: type === 'out' ? -amt : amt, c: t.cur, t: t.name, tId: t.id });
     closeModal('saveModal');
@@ -789,7 +797,7 @@ function doAddTarget() {
     const activeDays = Array.from(document.querySelectorAll('#targetDayPicker .day-opt.active')).map(el => parseInt(el.dataset.day));
 
     if (n && g > 0 && activeDays.length > 0) {
-        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID() });
+        db.targets.push({ name: n, goal: g, cur, saved: 0, schedule: activeDays, id: generateUID(), created: Date.now() });
         save();
         closeModal('targetModal');
         document.getElementById('ntName').value = '';
@@ -814,10 +822,11 @@ function deleteTarget(realIndex) {
 }
 
 /* --- DATA PERSISTENCE & RENDER --- */
-function save() { 
-    localStorage.setItem('ss_ultra_db', JSON.stringify(db)); 
-    render(); 
+function persist() {
+    try { localStorage.setItem('ss_ultra_db', JSON.stringify(db)); }
+    catch (e) { showToast("Failed to process data! Make sure the format is correct.", "❌"); }
 }
+function save() { persist(); render(); }
 
 function render() {
     // FIX: Reset wizard state when there are no goals
@@ -852,7 +861,7 @@ function render() {
         return `
             <div class="card reveal active">
                 <div class="flex">
-                    <b style="font-size:18px">${safeName}</b>
+                    <b dir="auto" style="font-size:18px">${safeName}</b>
                     <div class="flex" style="gap:12px;">
                         <span class="badge">${p}%</span>
                         <button class="btn-del" onclick="deleteTarget(${realIndex})">🗑️</button>
@@ -958,9 +967,14 @@ function renderHeatmap() {
 
 let lineChart, barChart;
 function renderLineChart() {
+    if (!window.Chart) return;
     const ctx = document.getElementById('mainChart').getContext('2d');
     const lastData = db.logs.slice(-10).map(l => round(convert(l.v, l.c, db.baseCur), db.baseCur));
-    if(lineChart) lineChart.destroy();
+    if (lineChart) {
+        lineChart.data.labels = lastData.map(() => '');
+        lineChart.data.datasets[0].data = lastData;
+        return lineChart.update('none');
+    }
     lineChart = new Chart(ctx, { type: 'line', data: { labels: lastData.map(()=>""), datasets: [{ data: lastData, borderColor: '#10b981', tension: 0.4, fill: true, backgroundColor: 'rgba(16,185,129,0.1)', pointRadius: 0 }] }, options: { animation: false, plugins: { legend: { display: false }, tooltip: TOOLTIP }, scales: { y: { display: false }, x: { display: false } } } });
 }
 
@@ -971,12 +985,13 @@ function openStats() {
     db.targets.forEach(t => by[t.cur] = round((by[t.cur] || 0) + t.saved, t.cur));
     document.getElementById('statBreakdown').innerText = Object.entries(by).map(([c, v]) => fmt(v, c)).join('  •  ');
     document.getElementById('fxNote').innerText = !isMixed() ? '' : (fx.t ? tr('Exchange rates updated {0}', new Date(fx.t).toLocaleString(LOC)) : tr('Exchange rates are approximate (offline)'));
-    document.getElementById('historyBody').innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString(LOC, {day:'2-digit', month:'short'})}</td><td><b>${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${fmt(l.v, l.c)}</td></tr>`).join('');
+    document.getElementById('historyBody').innerHTML = db.logs.slice().reverse().slice(0, 15).map(l => `<tr><td style="opacity:0.5">${new Date(l.d).toLocaleDateString(LOC, {day:'2-digit', month:'short'})}</td><td><b dir="auto">${escapeHTML(l.t)}</b></td><td style="text-align:right; color:${l.v > 0 ? 'var(--prim)' : 'var(--danger)'}">${l.v > 0 ? '+' : ''}${fmt(l.v, l.c)}</td></tr>`).join('');
     openModal('statsModal');
     setTimeout(renderBarChart, 400);
 }
 
 function renderBarChart() {
+    if (!window.Chart) return;
     const ctx = document.getElementById('barChart').getContext('2d');
     const dataMap = {};
     db.logs.slice(-10).forEach(l => {
@@ -1022,6 +1037,7 @@ async function downloadShareCard() {
     btn.disabled = true;
     btn.innerHTML = tr("⏳ Processing...");
 
+    await document.fonts.ready;
     await new Promise(r => setTimeout(r, 50));
 
     try {
@@ -1077,10 +1093,33 @@ async function downloadShareCard() {
     }
 }
 
+async function exportPdfAsImage(doc) {
+    if (!window.html2canvas) return showToast("PDF module is still loading, try again shortly!", "⚠️");
+    const box = document.createElement('div');
+    box.dir = document.documentElement.dir;
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;width:760px;padding:40px;background:#fff;color:#111';
+    const row = cells => '<tr>' + cells.map(x => `<td dir="auto" style="border:1px solid #ddd;padding:8px">${escapeHTML(String(x))}</td>`).join('') + '</tr>';
+    box.innerHTML = `<h2>${escapeHTML(tr('Zenith Ultra Report'))}</h2><p>${escapeHTML(tr('Generated {0}', new Date().toLocaleDateString(LOC)))}</p><table style="width:100%;border-collapse:collapse">`
+        + row(['Goal', 'Saved', 'Target'].map(x => tr(x)))
+        + db.targets.map(t => row([t.name, fmt(t.saved, t.cur, true), fmt(t.goal, t.cur, true)])).join('')
+        + row([tr('Total ({0})', db.baseCur + (isMixed() ? ', ' + tr('approx.') : '')), fmt(totalBase(), db.baseCur, true), '']) + '</table>';
+    document.body.appendChild(box);
+    try {
+        await document.fonts.ready;
+        const cv = await html2canvas(box, { scale: 2, backgroundColor: '#fff' });
+        const img = cv.toDataURL('image/png'), h = cv.height * 210 / cv.width;
+        for (let y = 0; y < h; y += 297) { if (y) doc.addPage(); doc.addImage(img, 'PNG', 0, -y, 210, h); }
+        doc.save('Zenith-Report.pdf');
+        showToast("PDF created");
+    } catch (e) { showToast("Failed to process image", "❌"); }
+    finally { box.remove(); }
+}
+
 function handleExport(type) {
     if (type === 'pdf') {
         if (!window.jspdf || !window.jspdf.jsPDF) return showToast("PDF module is still loading, try again shortly!", "⚠️");
         const doc = new window.jspdf.jsPDF();
+        if (/[^\x00-\xff]/.test(db.targets.map(t => t.name).join('') + tr('Zenith Ultra Report'))) return exportPdfAsImage(doc);
         doc.text(tr("Zenith Ultra Report"), 14, 16);
         doc.setFontSize(9);
         doc.text(tr('Generated {0}', new Date().toLocaleDateString(LOC, { year: 'numeric', month: 'short', day: 'numeric' })), 14, 22);
@@ -1110,7 +1149,7 @@ function backupData() {
         const base64Data = btoa(unescape(encodeURIComponent(JSON.stringify(db))));
         navigator.clipboard.writeText(base64Data).then(() => {
             showToast("Backup code (Base64) copied!", "📋");
-        });
+        }).catch(() => showToast("Failed to copy code", "❌"));
     } catch (e) { showToast("Failed to copy code", "❌"); }
 }
 
@@ -1215,56 +1254,74 @@ function reveal() {
 
 /* --- STREAK LOGIC --- */
 function openStreakAnalysis() {
+    if (validateStreak()) render();
     document.getElementById('sa_current').innerText = days(db.streak);
     document.getElementById('sa_highest').innerText = days(db.bestStreak || db.streak);
     openModal('streakModal');
 }
 
-function validateStreak() {
-    if (!db.lastDate || db.streak === 0) return;
-    const last = new Date(db.lastDate);
-    const now = new Date();
-    now.setHours(0,0,0,0); last.setHours(0,0,0,0);
-    if(last.getTime() === now.getTime()) return;
-    
-          let anyMissed = false;
-        for(let t of db.targets) {
-            let tSched = new Set(t.schedule || [1,2,3,4,5]);
-            
-            let checkDate = new Date(last);
-            checkDate.setDate(checkDate.getDate() + 1);
-            
-            while(checkDate < now) {
-                if(tSched.has(checkDate.getDay())) { 
-                    anyMissed = true; // At least one scheduled day was missed
-                    break; 
-                }
-                checkDate.setDate(checkDate.getDate() + 1);
-            }
-            
-            if(anyMissed) {
-                break; // Exit the main loop once a gap is found
-            }
-        }
+const DEF_DAYS = [1,2,3,4,5];
+const dayStart = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
 
-               if((anyMissed && db.targets.length > 0) || db.targets.length === 0) {
-        // FIX: Save the best streak before resetting
-        if (!db.bestStreak || db.streak > db.bestStreak) db.bestStreak = db.streak;
-        
-        db.streak = 0; // FIX: Reset the streak to 0
-        save(); 
-        showToast("Streak Broken!", "🔥");
-    } else {
-
-        if (!db.bestStreak || db.streak > db.bestStreak) {
-            db.bestStreak = db.streak;
-            save();
-        }
-    }
+// Was a scheduled day skipped? A goal only counts from the day it was created.
+function missedSinceLast() {
+    const today = dayStart(new Date());
+    return db.targets.some(t => {
+        const sched = t.schedule || DEF_DAYS;
+        const d = dayStart(db.lastDate);
+        d.setDate(d.getDate() + 1);
+        if (t.created && dayStart(t.created) > d) d.setTime(dayStart(t.created));
+        // 7 days cover every weekday, so long absences stay cheap
+        for (let i = 0; i < 7 && d < today; i++, d.setDate(d.getDate() + 1)) if (sched.includes(d.getDay())) return true;
+        return false;
+    });
 }
 
+function validateStreak() {
+    if (!db.lastDate || !db.streak) return false;
+    if (db.targets.length && !missedSinceLast()) return false;
+    db.bestStreak = Math.max(db.bestStreak || 0, db.streak);
+    db.streak = 0;
+    persist();
+    showToast("Streak Broken!", "🔥");
+    return true;
+}
+
+function recordStreak(t) {
+    validateStreak();
+    const now = new Date();
+    if (!(t.schedule || DEF_DAYS).includes(now.getDay())) return;
+    if (db.lastDate) {
+        // already counted today, or the clock/timezone moved back slightly
+        const ahead = dayStart(db.lastDate) - dayStart(now);
+        if (ahead >= 0 && ahead <= 2 * 864e5) return;
+    }
+    db.streak++;
+    db.lastDate = now.toDateString();
+    db.bestStreak = Math.max(db.bestStreak || 0, db.streak);
+}
+
+// Re-check when the date changes while the app stays open
+let seenDay = new Date().toDateString();
+function checkDay() {
+    const n = new Date().toDateString();
+    if (n === seenDay) return;
+    seenDay = n;
+    validateStreak();
+    if (db.targets.length) render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
+setInterval(checkDay, 60000);
+// Keep multiple tabs from overwriting each other's streak
+window.addEventListener('storage', e => {
+    if (e.key !== 'ss_ultra_db' || !e.newValue) return;
+    db = normalize(JSON.parse(e.newValue));
+    render();
+});
+
 /* --- INITIALIZATION & EVENTS --- */
-window.addEventListener("scroll", reveal);
+window.addEventListener("scroll", reveal, { passive: true });
+if (window.Chart) Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 applyLang();
 fillCurrencySelects();
 validateStreak();
